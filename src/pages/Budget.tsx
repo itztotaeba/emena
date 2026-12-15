@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import { getCurrentUsername } from '../helpers/userUtils';
 import { Plus, Pencil, Trash2, X } from 'lucide-react';
 
 interface BudgetItem {
@@ -47,6 +48,7 @@ export default function Budget() {
   };
 
   const { user } = useAuth();
+  const username = getCurrentUsername(user?.email);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,13 +57,13 @@ export default function Budget() {
       category: form.category || null,
       estimated: Number(form.estimated),
       actual: Number(form.actual) || 0,
-      updated_by: user?.id,
+      updated_by: username,
     };
 
     if (editingId) {
       await supabase.from('budget_items').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('budget_items').insert({ ...payload, created_by: user?.id });
+      await supabase.from('budget_items').insert({ ...payload, created_by: username });
     }
     resetForm();
     window.location.reload();

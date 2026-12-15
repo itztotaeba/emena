@@ -2,6 +2,22 @@
 
 Aplikasi perencana pernikahan pribadi untuk 2 orang.
 
+## Fitur Utama
+
+- **Login & Auth** - Supabase Auth dengan RLS
+- **Dashboard** - Ringkasan anggaran, tabungan, timeline
+- **Anggaran** - CRUD budget items dengan tracking
+- **Tabungan** - CRUD savings + target bulanan
+- **Timeline** - CRUD tasks dengan status (Belum/Sedang/Selesai)
+- **Tamu** - CRUD guests dengan status kehadiran
+- **Seserahan** - CRUD seserahan items dengan checklist
+- **Vendor** - CRUD vendors dengan detail lengkap
+  - Upload foto dari device (max 2MB, format JPG/PNG)
+  - Checklist paket per kategori
+  - Tracking pembayaran (DP, pelunasan, jatuh tempo)
+  - Analisis perbandingan vendor dengan scoring
+- **Audit Trail** - Tracking siapa yang menambah/edit data (username dari email)
+
 ## Setup
 
 ### 1. Supabase
@@ -175,12 +191,24 @@ npm run dev
 
 ### 6. Migration Audit Trail & Enhanced Vendor
 
-Jika kamu sudah memiliki database yang berjalan, jalankan file `migration-audit-trail.sql` di SQL Editor untuk menambahkan:
-- **Audit trail**: tracking siapa yang menambah/edit data (created_by, updated_by, updated_at)
-- **Enhanced vendor**: detail lengkap vendor (kontak, harga, DP, jatuh tempo, checklist paket, foto, dll)
-- **Profiles table**: untuk menyimpan nama user
+Jika kamu sudah memiliki database yang berjalan, jalankan file-file migration berikut di SQL Editor **secara berurutan**:
 
-### 7. Deploy
+1. **`migration-audit-trail.sql`** - Menambahkan:
+   - Audit trail (created_by, updated_by, updated_at)
+   - Enhanced vendor fields
+   - Profiles table
+   - Auto-update triggers
+
+2. **`migration-audit-text.sql`** - Mengubah tipe kolom audit dari UUID ke TEXT
+
+### 7. Setup Supabase Storage (untuk Upload Foto Vendor)
+
+Ikuti panduan lengkap di **`SETUP_STORAGE.md`** untuk:
+- Membuat bucket `vendor-photos`
+- Setup storage policies
+- Validasi file (max 2MB, format JPG/PNG)
+
+### 8. Deploy
 
 Push ke GitHub dan deploy ke Vercel. Jangan lupa tambahkan environment variables di Vercel dashboard.
 

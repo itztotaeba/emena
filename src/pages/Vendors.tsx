@@ -1,40 +1,17 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, useRef, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import ComparisonAnalysis from '../components/ComparisonAnalysis';
+import { getCurrentUsername } from '../helpers/userUtils';
+import { validatePhotoFile, uploadVendorPhoto, deleteVendorPhoto } from '../helpers/vendorPhotos';
+import { Vendor } from '../types/vendor';
 import { 
   Plus, Pencil, Trash2, X, ChevronLeft, ChevronRight, 
   Phone, Mail, MapPin, Calendar, DollarSign, Star,
   Building2, Eye, CheckSquare, Square, ListChecks,
-  Image as ImageIcon
+  Image as ImageIcon, TrendingUp
 } from 'lucide-react';
-
-interface Vendor {
-  id: string;
-  name: string;
-  type: 'All-in' | 'Satuan';
-  category: string;
-  contact: string | null;
-  contact_wa: string | null;
-  email: string | null;
-  address: string | null;
-  deal_price: number;
-  dp_amount: number;
-  due_date_dp: string | null;
-  due_date_final: string | null;
-  contract_status: 'Belum Kontrak' | 'Sudah DP' | 'Lunas';
-  notes: string | null;
-  rating: number | null;
-  review: string | null;
-  checklist: Record<string, { checked: boolean; notes?: string }>;
-  custom_checklist: Array<{ id: string; question: string; description?: string }>;
-  photos: string[];
-  group_label: string | null;
-  created_by: string | null;
-  updated_by: string | null;
-  created_at: string;
-  updated_at: string | null;
-}
 
 const VENDOR_CATEGORIES = ['WO', 'Katering', 'Venue', 'MUA', 'Fotografi', 'Dekorasi', 'Entertainment', 'Busana', 'MC', 'Undangan & Souvenir', 'Lainnya'];
 const CONTRACT_STATUSES = ['Belum Kontrak', 'Sudah DP', 'Lunas'] as const;
@@ -89,6 +66,7 @@ const CHECKLIST_TEMPLATES: Record<string, Array<{ id: string; question: string; 
 
 export default function Vendors() {
   const { user } = useAuth();
+  const username = getCurrentUsername(user?.email);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -96,6 +74,8 @@ export default function Vendors() {
   const [filterType, setFilterType] = useState<'Semua' | 'All-in' | 'Satuan'>('Semua');
   const [carouselIndex, setCarouselIndex] = useState<Record<string, number>>({});
   const [detailVendorId, setDetailVendorId] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form state
   const [form, setForm] = useState({
@@ -121,7 +101,7 @@ export default function Vendors() {
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [customQuestion, setCustomQuestion] = useState('');
   const [customDescription, setCustomDescription] = useState('');
-  const [newPhotoUrl, setNewPhotoUrl] = useState('');
+  const [showComparison, setShowComparison] = useState(false);
 
   useEffect(() => {
     loadVendors();
@@ -166,7 +146,6 @@ export default function Vendors() {
     setShowCustomForm(false);
     setCustomQuestion('');
     setCustomDescription('');
-    setNewPhotoUrl('');
     setEditingId(null);
     setShowForm(false);
   };
@@ -194,17 +173,66 @@ export default function Vendors() {
       custom_checklist: customChecklist,
       photos: form.photos,
       group_label: form.group_label || null,
-      updated_by: user?.id,
+      updated_by: username,
     };
 
     if (editingId) {
       await supabase.from('vendors').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('vendors').insert({ ...payload, created_by: user?.id });
+      await supabase.from('vendors').insert({ ...payload, created_by: username });
     }
     
     resetForm();
     window.location.reload();
+  };
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const remainingSlots = 5 - form.photos.length;
+    if (remainingSlots <= 0) {
+      alert('Maksimal 5 foto per vendor');
+      return;
+    }
+
+    const filesToUpload = files.slice(0, remainingSlots);
+    setIsUploading(true);
+
+    const uploadedUrls: string[] = [];
+    for (const file of filesToUpload) {
+      const error = validatePhotoFile(file);
+      if (error) {
+        alert(`${file.name}: ${error}`);
+        continue;
+      }
+
+      try {
+        const vendorId = editingId || `temp_${Date.now()}`;
+        const url = await uploadVendorPhoto(file, vendorId);
+        uploadedUrls.push(url);
+      } catch (err) {
+        console.error('Upload error:', err);
+        alert(`Gagal upload ${file.name}`);
+      }
+    }
+
+    if (uploadedUrls.length > 0) {
+      setForm({ ...form, photos: [...form.photos, ...uploadedUrls] });
+    }
+
+    setIsUploading(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleRemovePhoto = async (index: number) => {
+    const photoUrl = form.photos[index];
+    if (photoUrl && photoUrl.includes('storage/v1/object/public/')) {
+      await deleteVendorPhoto(photoUrl);
+    }
+    setForm({ ...form, photos: form.photos.filter((_, i) => i !== index) });
   };
 
   const handleEdit = (vendor: Vendor) => {
@@ -294,19 +322,7 @@ export default function Vendors() {
     });
   };
 
-  const handleAddPhoto = () => {
-    if (!newPhotoUrl.trim()) return;
-    if (form.photos.length >= 5) {
-      alert('Maksimal 5 foto per vendor');
-      return;
-    }
-    setForm({ ...form, photos: [...form.photos, newPhotoUrl.trim()] });
-    setNewPhotoUrl('');
-  };
 
-  const handleRemovePhoto = (index: number) => {
-    setForm({ ...form, photos: form.photos.filter((_, i) => i !== index) });
-  };
 
   const nextPhoto = (vendorId: string, total: number) => {
     setCarouselIndex(prev => ({ ...prev, [vendorId]: ((prev[vendorId] || 0) + 1) % total }));
@@ -354,13 +370,24 @@ export default function Vendors() {
           <p className="text-sm text-stone-400 mt-1">Kelola vendor pernikahan Anda</p>
         </div>
         {!showForm && (
-          <button
-            onClick={() => { resetForm(); setShowForm(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
-          >
-            <Plus size={16} />
-            Tambah Vendor
-          </button>
+          <div className="flex gap-2">
+            {vendors.length > 1 && (
+              <button
+                onClick={() => setShowComparison(true)}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-stone-200 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+              >
+                <TrendingUp size={16} />
+                Analisis
+              </button>
+            )}
+            <button
+              onClick={() => { resetForm(); setShowForm(true); }}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
+            >
+              <Plus size={16} />
+              Tambah Vendor
+            </button>
+          </div>
         )}
       </div>
 
@@ -815,27 +842,36 @@ export default function Vendors() {
                 </div>
               ))}
               {form.photos.length < 5 && (
-                <div className="aspect-square rounded-lg border-2 border-dashed border-stone-300 flex flex-col items-center justify-center gap-1">
-                  <input
-                    type="url"
-                    value={newPhotoUrl}
-                    onChange={(e) => setNewPhotoUrl(e.target.value)}
-                    placeholder="URL foto..."
-                    className="w-full px-2 py-1 text-xs border-0 focus:outline-none text-center"
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddPhoto(); } }}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddPhoto}
-                    className="text-xs text-stone-600 hover:text-stone-800"
-                  >
-                    Tambah
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="aspect-square rounded-lg border-2 border-dashed border-stone-300 flex flex-col items-center justify-center gap-1 hover:border-stone-400 hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isUploading ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></div>
+                      <span className="text-xs text-stone-500">Uploading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus size={20} className="text-stone-400" />
+                      <span className="text-xs text-stone-500">Upload Foto</span>
+                    </>
+                  )}
+                </button>
               )}
             </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/jpg,image/png"
+              multiple
+              onChange={handleFileSelect}
+              className="hidden"
+            />
             <p className="text-xs text-stone-500">
-              Tambahkan URL foto contoh hasil kerja vendor (makanan, dekorasi, venue, dll). Maksimal 5 foto.
+              Upload foto contoh hasil kerja vendor (makanan, dekorasi, venue, dll). Format: JPG, JPEG, PNG. Maksimal 2MB per foto. Maksimal 5 foto.
             </p>
           </div>
 
@@ -1168,6 +1204,14 @@ export default function Vendors() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Comparison Analysis Modal */}
+      {showComparison && (
+        <ComparisonAnalysis
+          vendors={vendors}
+          onClose={() => setShowComparison(false)}
+        />
       )}
     </div>
   );

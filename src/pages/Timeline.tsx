@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import { getCurrentUsername } from '../helpers/userUtils';
 import { Plus, Pencil, Trash2, X, CheckCircle2, Circle, Clock } from 'lucide-react';
 
 interface Task {
@@ -52,6 +53,7 @@ export default function Timeline() {
   };
 
   const { user } = useAuth();
+  const username = getCurrentUsername(user?.email);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -60,13 +62,13 @@ export default function Timeline() {
       description: form.description || null,
       status: form.status,
       due_date: form.due_date || null,
-      updated_by: user?.id,
+      updated_by: username,
     };
 
     if (editingId) {
       await supabase.from('tasks').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('tasks').insert({ ...payload, created_by: user?.id });
+      await supabase.from('tasks').insert({ ...payload, created_by: username });
     }
     resetForm();
     window.location.reload();

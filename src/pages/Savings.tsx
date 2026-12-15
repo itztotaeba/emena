@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import { getCurrentUsername } from '../helpers/userUtils';
 import { Plus, Trash2, X } from 'lucide-react';
 
 interface Saving {
@@ -48,6 +49,7 @@ export default function Savings() {
   };
 
   const { user } = useAuth();
+  const username = getCurrentUsername(user?.email);
 
   const handleAddSaving = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,8 +57,8 @@ export default function Savings() {
       source: form.source || null,
       amount: Number(form.amount),
       date: form.date,
-      created_by: user?.id,
-      updated_by: user?.id,
+      created_by: username,
+      updated_by: username,
     });
     setForm({ source: '', amount: '', date: '' });
     setShowForm(false);

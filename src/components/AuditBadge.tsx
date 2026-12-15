@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { getUserEmail, formatTimeAgo } from '../helpers/auditTrail';
+import { formatTimeAgo } from '../helpers/auditTrail';
 import { User } from 'lucide-react';
 
 interface AuditBadgeProps {
@@ -9,14 +8,7 @@ interface AuditBadgeProps {
 }
 
 export default function AuditBadge({ updatedBy, updatedAt, createdAt }: AuditBadgeProps) {
-  const [userName, setUserName] = useState<string>('');
   const displayDate = updatedAt || createdAt;
-
-  useEffect(() => {
-    if (updatedBy) {
-      getUserEmail(updatedBy).then(setUserName);
-    }
-  }, [updatedBy]);
 
   if (!displayDate) return null;
 
@@ -28,7 +20,7 @@ export default function AuditBadge({ updatedBy, updatedAt, createdAt }: AuditBad
       <User size={12} />
       <span>
         {isUpdate ? 'Diedit' : 'Dibuat'}
-        {userName && ` oleh ${userName}`}
+        {updatedBy && ` oleh ${updatedBy}`}
         {' • '}
         {timeAgo}
       </span>

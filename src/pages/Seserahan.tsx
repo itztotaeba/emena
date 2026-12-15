@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import { getCurrentUsername } from '../helpers/userUtils';
 import { Plus, Pencil, Trash2, X, ExternalLink, Check } from 'lucide-react';
 
 interface SeserahanItem {
@@ -46,6 +47,7 @@ export default function Seserahan() {
   };
 
   const { user } = useAuth();
+  const username = getCurrentUsername(user?.email);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,13 +57,13 @@ export default function Seserahan() {
       price: form.price ? Number(form.price) : null,
       shop_link: form.shop_link || null,
       is_bought: form.is_bought,
-      updated_by: user?.id,
+      updated_by: username,
     };
 
     if (editingId) {
       await supabase.from('seserahan_items').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('seserahan_items').insert({ ...payload, created_by: user?.id });
+      await supabase.from('seserahan_items').insert({ ...payload, created_by: username });
     }
     resetForm();
     window.location.reload();

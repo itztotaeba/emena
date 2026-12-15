@@ -62,3 +62,10 @@ export async function formatAuditInfo(
   
   return `Diedit oleh ${userName} • ${timeAgo}`;
 }
+
+export function extractUsernameFromEmail(email: string | null | undefined): string {
+  if (!email) return 'Unknown';
+  const atIndex = email.indexOf('@');
+  if (atIndex === -1) return email;
+  return email.substring(0, atIndex);
+}

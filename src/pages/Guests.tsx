@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import { getCurrentUsername } from '../helpers/userUtils';
 import { Plus, Pencil, Trash2, X } from 'lucide-react';
 
 interface Guest {
@@ -53,6 +54,7 @@ export default function Guests() {
   };
 
   const { user } = useAuth();
+  const username = getCurrentUsername(user?.email);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -62,13 +64,13 @@ export default function Guests() {
       status: form.status,
       category: form.category || null,
       circle: form.circle || null,
-      updated_by: user?.id,
+      updated_by: username,
     };
 
     if (editingId) {
       await supabase.from('guests').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('guests').insert({ ...payload, created_by: user?.id });
+      await supabase.from('guests').insert({ ...payload, created_by: username });
     }
     resetForm();
     window.location.reload();
