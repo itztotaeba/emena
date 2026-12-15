@@ -86,7 +86,10 @@ export default function Timeline() {
   };
 
   const handleStatusChange = async (id: string, status: string) => {
-    await supabase.from('tasks').update({ status }).eq('id', id);
+    await supabase.from('tasks').update({ 
+      status,
+      updated_by: username 
+    }).eq('id', id);
     window.location.reload();
   };
 

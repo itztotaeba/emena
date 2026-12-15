@@ -1,93 +1,156 @@
-# Setup Supabase Storage untuk Foto Vendor
+# 🚨 PENTING: Setup Supabase Storage untuk Upload Foto Vendor
 
-## Langkah-langkah Setup
+Jika Anda mendapat error **"Gagal mengupload foto"** saat upload foto vendor, itu karena **Supabase Storage belum di-setup**.
 
-### 1. Buat Storage Bucket
+## ⚡ Quick Setup (5 Menit)
 
-1. Buka **Supabase Dashboard** → Pilih project Anda
-2. Klik menu **Storage** di sidebar kiri
-3. Klik tombol **New bucket**
-4. Isi form:
-   - **Name**: `vendor-photos`
-   - **Public bucket**: ✅ Centang (Public)
-   - **File size limit**: `2097152` (2MB dalam bytes)
-   - **Allowed MIME types**: `image/jpeg, image/jpg, image/png`
-5. Klik **Create bucket**
+### Step 1: Buat Storage Bucket
 
-### 2. Setup Storage Policies
+1. Buka **Supabase Dashboard**: https://supabase.com/dashboard/
+2. Pilih project wedding planner Anda
+3. Klik menu **Storage** di sidebar kiri (ikon gambar)
+4. Klik tombol **"+ New bucket"** (biru, pojok kanan atas)
+5. Isi form:
+   ```
+   Name: vendor-photos
+   Public bucket: ✅ CENTANG (WAJIB!)
+   File size limit: 2097152
+   Allowed MIME types: image/jpeg, image/jpg, image/png
+   ```
+6. Klik **"Create bucket"**
 
-Jalankan SQL berikut di **SQL Editor**:
+### Step 2: Setup Storage Policies (WAJIB!)
+
+1. Setelah bucket terbuat, klik bucket **`vendor-photos`**
+2. Klik tab **"Policies"**
+3. Klik **"+ New policy"** → **"Create a policy from scratch"**
+4. Copy-paste SQL berikut ke SQL editor:
 
 ```sql
--- Policy untuk membaca foto (public)
-CREATE POLICY "Public Access" ON storage.objects
-  FOR SELECT
-  USING (bucket_id = 'vendor-photos');
+-- POLICY 1: Public Access (untuk melihat foto)
+CREATE POLICY "Public Access"
+ON storage.objects FOR SELECT
+TO public
+USING (bucket_id = 'vendor-photos');
 
--- Policy untuk upload foto (hanya authenticated users)
-CREATE POLICY "Authenticated users can upload" ON storage.objects
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (bucket_id = 'vendor-photos');
+-- POLICY 2: Authenticated users can upload
+CREATE POLICY "Authenticated users can upload"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (bucket_id = 'vendor-photos');
 
--- Policy untuk delete foto (hanya authenticated users)
-CREATE POLICY "Authenticated users can delete" ON storage.objects
-  FOR DELETE
-  TO authenticated
-  USING (bucket_id = 'vendor-photos');
+-- POLICY 3: Authenticated users can delete
+CREATE POLICY "Authenticated users can delete"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (bucket_id = 'vendor-photos');
+
+-- POLICY 4: Authenticated users can update
+CREATE POLICY "Authenticated users can update"
+ON storage.objects FOR UPDATE
+TO authenticated
+USING (bucket_id = 'vendor-photos');
 ```
 
-### 3. Verifikasi Setup
+5. Klik **"Review"** → **"Save policy"**
 
-Setelah setup selesai:
-1. Cek di **Storage** → `vendor-photos` bucket sudah terbuat
-2. Cek di **Policies** → 3 policy sudah aktif
-3. Test upload foto vendor di aplikasi
+### Step 3: Verifikasi
 
-## Struktur Folder di Storage
+Jalankan query ini di **SQL Editor** untuk memastikan policies sudah aktif:
 
-Foto vendor akan disimpan dengan struktur:
-```
-vendor-photos/
-  └── {vendor_id}/
-      ├── {timestamp}-{random}.{ext}
-      ├── {timestamp}-{random}.{ext}
-      └── ...
+```sql
+SELECT policyname, tablename, cmd, roles
+FROM pg_policies
+WHERE tablename = 'objects'
+AND schemaname = 'storage';
 ```
 
-Contoh:
-```
-vendor-photos/
-  └── abc123-def456/
-      ├── 1703123456-photo1.jpg
-      └── 1703123789-photo2.png
-```
+Harusnya muncul 4 policies untuk bucket `vendor-photos`.
 
-## Validasi File
+### Step 4: Test Upload
 
-Aplikasi sudah melakukan validasi:
-- ✅ Format: JPG, JPEG, PNG saja
-- ✅ Ukuran: Maksimal 2MB per file
-- ✅ Jumlah: Maksimal 5 foto per vendor
+1. Buka aplikasi wedding planner
+2. Login
+3. Buka menu **Vendor**
+4. Klik **"Tambah Vendor"** atau edit vendor yang ada
+5. Scroll ke bagian **"Foto Vendor"**
+6. Klik tombol **"+ Upload Foto"**
+7. Pilih file JPG/PNG (max 2MB)
+8. Harusnya berhasil upload! ✅
 
-## Troubleshooting
+## 🔍 Troubleshooting
 
-### Error "Bucket not found"
-- Pastikan bucket `vendor-photos` sudah terbuat
-- Cek nama bucket harus persis `vendor-photos` (lowercase, dengan dash)
+### Error: "Bucket not found"
+**Solusi:**
+- Pastikan nama bucket persis: `vendor-photos` (lowercase, dengan dash)
+- Cek di Storage → bucket sudah terbuat
 
-### Error "Permission denied"
-- Cek policies sudah di-create dengan benar
-- Pastikan user sudah login (authenticated)
+### Error: "Permission denied" atau "403"
+**Solusi:**
+- Pastikan 4 policies sudah di-create (lihat Step 2)
+- Pastikan user sudah login (cek di Authentication → Users)
+- Logout dan login ulang
 
-### Error "File too large"
+### Error: "File too large"
+**Solusi:**
 - File melebihi 2MB
-- Compress foto sebelum upload
+- Compress foto terlebih dahulu (gunakan tinypng.com atau tools lain)
 
-### Error "Invalid file type"
+### Error: "Invalid file type"
+**Solusi:**
 - Format file tidak didukung
 - Gunakan JPG, JPEG, atau PNG saja
+- Jangan gunakan WEBP, GIF, atau format lain
 
-## Cleanup Foto
+### Upload berhasil tapi foto tidak muncul
+**Solusi:**
+- Refresh halaman (Ctrl+F5 atau Cmd+Shift+R)
+- Cek di Storage → vendor-photos → apakah file sudah ada
+- Cek console browser untuk error
 
-Ketika vendor dihapus, foto-fotonya juga akan otomatis dihapus dari storage melalui fungsi `deleteVendorPhoto()` di `src/helpers/vendorPhotos.ts`.
+## 📊 Cek Status Storage
+
+Jalankan query ini untuk melihat file yang sudah di-upload:
+
+```sql
+SELECT 
+  name,
+  bucket_id,
+  owner,
+  created_at,
+  metadata
+FROM storage.objects
+WHERE bucket_id = 'vendor-photos'
+ORDER BY created_at DESC;
+```
+
+## 🗑️ Cleanup Foto Lama
+
+Jika ingin hapus semua foto dari storage:
+
+```sql
+DELETE FROM storage.objects
+WHERE bucket_id = 'vendor-photos';
+```
+
+**⚠️ PERINGATAN:** Ini akan hapus SEMUA foto vendor! Backup dulu jika perlu.
+
+## 📝 Catatan Penting
+
+1. **Bucket harus PUBLIC** - Agar foto bisa ditampilkan di aplikasi
+2. **Policies WAJIB** - Tanpa policies, upload akan gagal
+3. **Max 5 foto per vendor** - Sudah dibatasi di aplikasi
+4. **Max 2MB per foto** - Sudah divalidasi di aplikasi
+5. **Format JPG/PNG saja** - Sudah divalidasi di aplikasi
+
+## ✅ Checklist Setup
+
+- [ ] Bucket `vendor-photos` sudah terbuat
+- [ ] Bucket di-set sebagai **Public**
+- [ ] Policy "Public Access" sudah aktif
+- [ ] Policy "Authenticated users can upload" sudah aktif
+- [ ] Policy "Authenticated users can delete" sudah aktif
+- [ ] Policy "Authenticated users can update" sudah aktif
+- [ ] Test upload foto berhasil
+
+Jika semua checklist sudah ✅, upload foto vendor seharusnya berfungsi normal!

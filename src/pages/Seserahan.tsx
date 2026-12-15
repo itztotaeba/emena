@@ -82,7 +82,10 @@ export default function Seserahan() {
   };
 
   const handleToggleBought = async (id: string, current: boolean) => {
-    await supabase.from('seserahan_items').update({ is_bought: !current }).eq('id', id);
+    await supabase.from('seserahan_items').update({ 
+      is_bought: !current,
+      updated_by: username 
+    }).eq('id', id);
     window.location.reload();
   };
 

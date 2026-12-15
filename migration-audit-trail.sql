@@ -131,4 +131,12 @@ CREATE TRIGGER update_vendors_updated_at
   BEFORE UPDATE ON vendors
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+-- 5. VERIFY TRIGGERS
+-- ============================================
+-- Cek apakah trigger sudah di-create
+SELECT trigger_name, event_object_table 
+FROM information_schema.triggers 
+WHERE trigger_schema = 'public' 
+AND trigger_name LIKE 'update_%_updated_at';
+
 -- SELESAI! Migration berhasil dijalankan.

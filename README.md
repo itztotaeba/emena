@@ -201,12 +201,19 @@ Jika kamu sudah memiliki database yang berjalan, jalankan file-file migration be
 
 2. **`migration-audit-text.sql`** - Mengubah tipe kolom audit dari UUID ke TEXT
 
-### 7. Setup Supabase Storage (untuk Upload Foto Vendor)
+### 7. Setup Supabase Storage (WAJIB untuk Upload Foto Vendor)
 
-Ikuti panduan lengkap di **`SETUP_STORAGE.md`** untuk:
-- Membuat bucket `vendor-photos`
-- Setup storage policies
-- Validasi file (max 2MB, format JPG/PNG)
+**⚠️ PENTING:** Jika Anda mendapat error "Gagal mengupload foto", ikuti panduan di **`SETUP_STORAGE.md`**
+
+Langkah cepat:
+1. Buat bucket `vendor-photos` di Supabase Dashboard → Storage
+2. Set sebagai **Public bucket**
+3. Jalankan SQL di **`SETUP_STORAGE.md`** untuk setup policies
+4. Test upload foto vendor
+
+### 8. Fix Audit Trail (Jika Tidak Realtime)
+
+Jika audit trail tidak menampilkan waktu yang benar, jalankan **`fix-triggers.sql`** di SQL Editor untuk memastikan trigger `updated_at` sudah aktif.
 
 ### 8. Deploy
 
