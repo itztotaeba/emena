@@ -179,20 +179,45 @@ Push ke GitHub dan deploy ke Vercel. Jangan lupa tambahkan environment variables
 
 ## Troubleshooting
 
-### Error 403 Forbidden
+### ❌ Error 403 Forbidden atau "permission denied"
 
-Jika muncul error 403 saat mengakses data, pastikan:
+**Penyebab:** Role `authenticated` belum di-GRANT privilege ke tabel
 
-1. **RLS sudah di-enable** untuk semua tabel
-2. **Policy sudah di-create** dengan benar menggunakan `auth.uid() IS NOT NULL`
-3. **User sudah login** dengan benar (cek di Supabase Dashboard > Authentication > Users)
+**Solusi Cepat:**
+1. Buka Supabase Dashboard → SQL Editor
+2. Copy-paste isi file `quick-fix.sql`
+3. Klik "Run"
+4. Logout dan login kembali di aplikasi
 
-**Solusi cepat:**
-- Jalankan ulang file `supabase-setup.sql` di SQL Editor
-- Logout dan login kembali di aplikasi
-- Cek console browser untuk melihat error detail
+**Atau jalankan manual:**
+```sql
+-- GRANT privileges ke authenticated role
+GRANT SELECT, INSERT, UPDATE, DELETE ON wedding_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON budget_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON savings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON savings_target TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tasks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON guests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON seserahan_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON vendors TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON vendor_photos TO authenticated;
 
-**Debug RLS:**
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+```
+
+### ❌ 404 Not Found saat Refresh
+
+**Penyebab:** SPA routing tidak di-configure untuk fallback ke `index.html`
+
+**Solusi:**
+- File `vercel.json` sudah dibuat otomatis
+- Jika deploy ulang, pastikan file ini ada di root project
+- Atau tambahkan di Vercel Dashboard → Project Settings → Rewrites:
+  - Source: `/(.*)`
+  - Destination: `/index.html`
+
+### Debug RLS
+
 ```sql
 -- Cek apakah RLS sudah enabled
 SELECT tablename, rowsecurity 
@@ -201,11 +226,10 @@ WHERE schemaname = 'public';
 
 -- Cek policy yang sudah ada
 SELECT * FROM pg_policies WHERE schemaname = 'public';
+
+-- Cek apakah GRANT sudah ada
+SELECT grantee, privilege_type 
+FROM information_schema.role_table_grants 
+WHERE table_schema = 'public' 
+AND grantee = 'authenticated';
 ```
-
-### Error saat insert/update
-
-Jika tidak bisa menambah/edit data:
-- Pastikan user sudah login
-- Cek apakah policy `WITH CHECK` sudah ada untuk operasi INSERT/UPDATE
-- Jalankan ulang `supabase-setup.sql`

@@ -153,7 +153,26 @@ CREATE POLICY "authenticated_all_vendor_photos" ON vendor_photos
   USING (auth.uid() IS NOT NULL)
   WITH CHECK (auth.uid() IS NOT NULL);
 
--- 4. CREATE USERS
+-- 4. GRANT PRIVILEGES
+-- ============================================
+-- Ini WAJIB! Tanpa GRANT, RLS policy tidak akan berfungsi
+-- Memberikan akses ke role 'authenticated' untuk semua tabel
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON wedding_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON budget_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON savings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON savings_target TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tasks TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON guests TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON seserahan_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON vendors TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON vendor_photos TO authenticated;
+
+-- Grant usage pada sequences (untuk auto-increment ID)
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+-- 5. CREATE USERS
 -- ============================================
 -- Buat 2 user di Supabase Dashboard > Authentication > Users
 -- User 1: email kamu + password

@@ -12,4 +12,6 @@ export default defineConfig({
       port: 3000,
     },
   },
+  // Handle SPA routing untuk development
+  appType: 'spa',
 });
