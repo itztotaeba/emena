@@ -1,88 +1,208 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
-import { Plus, Pencil, Trash2, X, Image, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AuditBadge from '../components/AuditBadge';
+import { 
+  Plus, Pencil, Trash2, X, ChevronLeft, ChevronRight, 
+  Phone, Mail, MapPin, Calendar, DollarSign, Star,
+  Building2, Eye, CheckSquare, Square, ListChecks,
+  Image as ImageIcon
+} from 'lucide-react';
 
 interface Vendor {
   id: string;
   name: string;
-  category: string | null;
+  type: 'All-in' | 'Satuan';
+  category: string;
   contact: string | null;
+  contact_wa: string | null;
+  email: string | null;
+  address: string | null;
+  deal_price: number;
+  dp_amount: number;
+  due_date_dp: string | null;
+  due_date_final: string | null;
+  contract_status: 'Belum Kontrak' | 'Sudah DP' | 'Lunas';
   notes: string | null;
+  rating: number | null;
+  review: string | null;
+  checklist: Record<string, { checked: boolean; notes?: string }>;
+  custom_checklist: Array<{ id: string; question: string; description?: string }>;
+  photos: string[];
   group_label: string | null;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string | null;
 }
 
-interface VendorPhoto {
-  id: string;
-  vendor_id: string;
-  photo_url: string;
-}
+const VENDOR_CATEGORIES = ['WO', 'Katering', 'Venue', 'MUA', 'Fotografi', 'Dekorasi', 'Entertainment', 'Busana', 'MC', 'Undangan & Souvenir', 'Lainnya'];
+const CONTRACT_STATUSES = ['Belum Kontrak', 'Sudah DP', 'Lunas'] as const;
+
+// Checklist templates per kategori
+const CHECKLIST_TEMPLATES: Record<string, Array<{ id: string; question: string; description?: string }>> = {
+  'Katering': [
+    { id: 'menu_prasmanan', question: 'Menu prasmanan', description: 'Jumlah variasi menu' },
+    { id: 'menu_buffet', question: 'Menu buffet' },
+    { id: 'free_flow', question: 'Free flow minuman' },
+    { id: 'dessert', question: 'Dessert table' },
+    { id: 'gubukan', question: 'Gubukan/snack' },
+    { id: 'air_mineral', question: 'Air mineral' },
+  ],
+  'Venue': [
+    { id: 'gedung', question: 'Gedung/ruangan' },
+    { id: 'parkir', question: 'Area parkir' },
+    { id: 'ac', question: 'AC/pendingin' },
+    { id: 'sound', question: 'Sound system' },
+    { id: 'lighting', question: 'Lighting' },
+    { id: 'stage', question: 'Stage/panggung' },
+  ],
+  'WO': [
+    { id: 'koordinator', question: 'Koordinator acara' },
+    { id: 'team', question: 'Team WO' },
+    { id: 'rundown', question: 'Rundown acara' },
+    { id: 'vendor_coord', question: 'Koordinasi vendor' },
+    { id: 'rehearsal', question: 'Gladi resik' },
+  ],
+  'MUA': [
+    { id: 'makeup_bride', question: 'Makeup pengantin' },
+    { id: 'makeup_family', question: 'Makeup keluarga' },
+    { id: 'hairdo', question: 'Hairdo' },
+    { id: 'touchup', question: 'Touch up' },
+    { id: 'trial', question: 'Trial makeup' },
+  ],
+  'Fotografi': [
+    { id: 'foto_prewed', question: 'Foto prewedding' },
+    { id: 'foto_akad', question: 'Foto akad/resepsi' },
+    { id: 'video', question: 'Video' },
+    { id: 'album', question: 'Album foto' },
+    { id: 'canvas', question: 'Canvas/frame' },
+  ],
+  'Dekorasi': [
+    { id: 'pelaminan', question: 'Pelaminan' },
+    { id: 'bunga', question: 'Bunga segar' },
+    { id: 'gate', question: 'Gate/gerbang' },
+    { id: 'meja_tamu', question: 'Dekor meja tamu' },
+    { id: 'lighting_dekor', question: 'Lighting dekoratif' },
+  ],
+};
 
 export default function Vendors() {
+  const { user } = useAuth();
   const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [photos, setPhotos] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [showPhotoForm, setShowPhotoForm] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: '', category: '', contact: '', notes: '', group_label: '' });
-  const [photoUrl, setPhotoUrl] = useState('');
+  const [filterType, setFilterType] = useState<'Semua' | 'All-in' | 'Satuan'>('Semua');
   const [carouselIndex, setCarouselIndex] = useState<Record<string, number>>({});
+  const [detailVendorId, setDetailVendorId] = useState<string | null>(null);
+
+  // Form state
+  const [form, setForm] = useState({
+    name: '',
+    type: 'Satuan' as 'All-in' | 'Satuan',
+    category: 'Katering',
+    contact_wa: '',
+    email: '',
+    address: '',
+    deal_price: '',
+    dp_amount: '',
+    due_date_dp: '',
+    due_date_final: '',
+    contract_status: 'Belum Kontrak' as typeof CONTRACT_STATUSES[number],
+    notes: '',
+    rating: '',
+    review: '',
+    photos: [] as string[],
+    group_label: '',
+  });
+  const [checklist, setChecklist] = useState<Record<string, { checked: boolean; notes?: string }>>({});
+  const [customChecklist, setCustomChecklist] = useState<Array<{ id: string; question: string; description?: string }>>([]);
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customQuestion, setCustomQuestion] = useState('');
+  const [customDescription, setCustomDescription] = useState('');
+  const [newPhotoUrl, setNewPhotoUrl] = useState('');
 
   useEffect(() => {
-    loadData();
+    loadVendors();
   }, []);
 
-  const loadData = async () => {
+  const loadVendors = async () => {
     setLoading(true);
-    const { data: vendorsData, error: vendorsError } = await supabase.from('vendors').select('*').order('created_at', { ascending: false });
-    if (vendorsError) {
-      console.error('Error loading vendors:', vendorsError);
-      alert('Gagal memuat data vendor. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
+    const { data, error } = await supabase
+      .from('vendors')
+      .select('*')
+      .order('updated_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false });
+    
+    if (error) {
+      console.error('Error loading vendors:', error);
     }
-    if (vendorsData) {
-      setVendors(vendorsData);
-      // Load photos for all vendors
-      const vendorIds = vendorsData.map((v) => v.id);
-      if (vendorIds.length > 0) {
-        const { data: photosData, error: photosError } = await supabase
-          .from('vendor_photos')
-          .select('*')
-          .in('vendor_id', vendorIds);
-        if (photosError) console.error('Error loading vendor photos:', photosError);
-        if (photosData) {
-          const grouped: Record<string, string[]> = {};
-          photosData.forEach((p) => {
-            if (!grouped[p.vendor_id]) grouped[p.vendor_id] = [];
-            grouped[p.vendor_id].push(p.photo_url);
-          });
-          setPhotos(grouped);
-        }
-      }
+    if (data) {
+      // Parse JSONB fields
+      const parsed = data.map(v => ({
+        ...v,
+        checklist: v.checklist || {},
+        custom_checklist: v.custom_checklist || [],
+        photos: v.photos || [],
+      }));
+      setVendors(parsed);
     }
     setLoading(false);
   };
 
   const resetForm = () => {
-    setForm({ name: '', category: '', contact: '', notes: '', group_label: '' });
+    setForm({
+      name: '', type: 'Satuan', category: 'Katering',
+      contact_wa: '', email: '', address: '',
+      deal_price: '', dp_amount: '',
+      due_date_dp: '', due_date_final: '',
+      contract_status: 'Belum Kontrak',
+      notes: '', rating: '', review: '',
+      photos: [], group_label: '',
+    });
+    setChecklist({});
+    setCustomChecklist([]);
+    setShowCustomForm(false);
+    setCustomQuestion('');
+    setCustomDescription('');
+    setNewPhotoUrl('');
     setEditingId(null);
     setShowForm(false);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    
     const payload = {
       name: form.name,
-      category: form.category || null,
-      contact: form.contact || null,
+      type: form.type,
+      category: form.type === 'All-in' ? 'WO' : form.category,
+      contact_wa: form.contact_wa || null,
+      contact: form.contact_wa || null, // backward compat
+      email: form.email || null,
+      address: form.address || null,
+      deal_price: Number(form.deal_price) || 0,
+      dp_amount: Number(form.dp_amount) || 0,
+      due_date_dp: form.due_date_dp || null,
+      due_date_final: form.due_date_final || null,
+      contract_status: form.contract_status,
       notes: form.notes || null,
+      rating: form.rating ? Number(form.rating) : null,
+      review: form.review || null,
+      checklist,
+      custom_checklist: customChecklist,
+      photos: form.photos,
       group_label: form.group_label || null,
+      updated_by: user?.id,
     };
 
     if (editingId) {
       await supabase.from('vendors').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('vendors').insert(payload);
+      await supabase.from('vendors').insert({ ...payload, created_by: user?.id });
     }
+    
     resetForm();
     window.location.reload();
   };
@@ -90,152 +210,671 @@ export default function Vendors() {
   const handleEdit = (vendor: Vendor) => {
     setForm({
       name: vendor.name,
-      category: vendor.category || '',
-      contact: vendor.contact || '',
+      type: vendor.type || 'Satuan',
+      category: vendor.category || 'Katering',
+      contact_wa: vendor.contact_wa || vendor.contact || '',
+      email: vendor.email || '',
+      address: vendor.address || '',
+      deal_price: vendor.deal_price ? String(vendor.deal_price) : '',
+      dp_amount: vendor.dp_amount ? String(vendor.dp_amount) : '',
+      due_date_dp: vendor.due_date_dp || '',
+      due_date_final: vendor.due_date_final || '',
+      contract_status: vendor.contract_status || 'Belum Kontrak',
       notes: vendor.notes || '',
+      rating: vendor.rating ? String(vendor.rating) : '',
+      review: vendor.review || '',
+      photos: vendor.photos || [],
       group_label: vendor.group_label || '',
     });
+    setChecklist(vendor.checklist || {});
+    setCustomChecklist(vendor.custom_checklist || []);
     setEditingId(vendor.id);
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Hapus vendor ini beserta semua fotonya?')) return;
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Hapus vendor "${name}"?`)) return;
     await supabase.from('vendor_photos').delete().eq('vendor_id', id);
     await supabase.from('vendors').delete().eq('id', id);
+    if (detailVendorId === id) setDetailVendorId(null);
     window.location.reload();
   };
 
-  const handleAddPhoto = async (vendorId: string) => {
-    if (!photoUrl.trim()) return;
-    await supabase.from('vendor_photos').insert({ vendor_id: vendorId, photo_url: photoUrl });
-    setPhotoUrl('');
-    setShowPhotoForm(null);
-    window.location.reload();
+  const handleCategoryChange = (newCategory: string) => {
+    setForm({ ...form, category: newCategory });
+    // Reset checklist dengan template kategori baru
+    const template = CHECKLIST_TEMPLATES[newCategory] || [];
+    const newChecklist: Record<string, { checked: boolean; notes?: string }> = {};
+    template.forEach(item => {
+      newChecklist[item.id] = checklist[item.id] || { checked: false };
+    });
+    setChecklist(newChecklist);
   };
 
-  const handleDeletePhoto = async (vendorId: string, photoUrlToDelete: string) => {
-    await supabase.from('vendor_photos').delete().eq('vendor_id', vendorId).eq('photo_url', photoUrlToDelete);
-    window.location.reload();
+  const handleToggleChecklist = (itemId: string) => {
+    setChecklist(prev => ({
+      ...prev,
+      [itemId]: {
+        checked: !prev[itemId]?.checked,
+        notes: prev[itemId]?.notes || '',
+      },
+    }));
   };
 
-  const nextPhoto = (vendorId: string) => {
-    const vendorPhotos = photos[vendorId] || [];
-    setCarouselIndex((prev) => ({ ...prev, [vendorId]: ((prev[vendorId] || 0) + 1) % vendorPhotos.length }));
+  const handleChangeChecklistNote = (itemId: string, notes: string) => {
+    setChecklist(prev => ({
+      ...prev,
+      [itemId]: {
+        checked: prev[itemId]?.checked || false,
+        notes: notes || undefined,
+      },
+    }));
   };
 
-  const prevPhoto = (vendorId: string) => {
-    const vendorPhotos = photos[vendorId] || [];
-    setCarouselIndex((prev) => ({ ...prev, [vendorId]: ((prev[vendorId] || 0) - 1 + vendorPhotos.length) % vendorPhotos.length }));
+  const handleAddCustomChecklist = () => {
+    if (!customQuestion.trim()) return;
+    const newItem = {
+      id: `custom_${Date.now()}`,
+      question: customQuestion.trim(),
+      description: customDescription.trim() || undefined,
+    };
+    setCustomChecklist([...customChecklist, newItem]);
+    setCustomQuestion('');
+    setCustomDescription('');
+    setShowCustomForm(false);
   };
+
+  const handleRemoveCustomChecklist = (itemId: string) => {
+    setCustomChecklist(customChecklist.filter(item => item.id !== itemId));
+    setChecklist(prev => {
+      const newChecklist = { ...prev };
+      delete newChecklist[itemId];
+      return newChecklist;
+    });
+  };
+
+  const handleAddPhoto = () => {
+    if (!newPhotoUrl.trim()) return;
+    if (form.photos.length >= 5) {
+      alert('Maksimal 5 foto per vendor');
+      return;
+    }
+    setForm({ ...form, photos: [...form.photos, newPhotoUrl.trim()] });
+    setNewPhotoUrl('');
+  };
+
+  const handleRemovePhoto = (index: number) => {
+    setForm({ ...form, photos: form.photos.filter((_, i) => i !== index) });
+  };
+
+  const nextPhoto = (vendorId: string, total: number) => {
+    setCarouselIndex(prev => ({ ...prev, [vendorId]: ((prev[vendorId] || 0) + 1) % total }));
+  };
+
+  const prevPhoto = (vendorId: string, total: number) => {
+    setCarouselIndex(prev => ({ ...prev, [vendorId]: ((prev[vendorId] || 0) - 1 + total) % total }));
+  };
+
+  const filteredVendors = filterType === 'Semua' 
+    ? vendors 
+    : vendors.filter(v => v.type === filterType);
+
+  const formatCurrency = (amount: number) => 
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+
+  const statusBadge = (status: string) => {
+    switch (status) {
+      case 'Lunas': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'Sudah DP': return 'bg-amber-50 text-amber-700 border-amber-200';
+      default: return 'bg-red-50 text-red-700 border-red-200';
+    }
+  };
+
+  const typeBadge = (type: string) => {
+    return type === 'All-in'
+      ? 'bg-purple-50 text-purple-700 border-purple-200'
+      : 'bg-blue-50 text-blue-700 border-blue-200';
+  };
+
+  const countCheckedItems = (checklist: Record<string, { checked: boolean }>) => {
+    return Object.values(checklist).filter(item => item.checked).length;
+  };
+
+  const detailVendor = vendors.find(v => v.id === detailVendorId) || null;
 
   if (loading) return <div className="text-stone-400 text-sm">Memuat...</div>;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-stone-800">Vendor</h1>
-          <p className="text-sm text-stone-400 mt-1">Koleksi dan inspirasi vendor pernikahan</p>
+          <h1 className="text-2xl font-semibold text-stone-800">Manajemen Vendor</h1>
+          <p className="text-sm text-stone-400 mt-1">Kelola vendor pernikahan Anda</p>
         </div>
-        <button
-          onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
-        >
-          <Plus size={16} />
-          Tambah Vendor
-        </button>
+        {!showForm && (
+          <button
+            onClick={() => { resetForm(); setShowForm(true); }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
+          >
+            <Plus size={16} />
+            Tambah Vendor
+          </button>
+        )}
       </div>
 
-      {/* Form Modal */}
-      {showForm && (
-        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-md p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-stone-800">{editingId ? 'Edit Vendor' : 'Tambah Vendor'}</h2>
-              <button onClick={resetForm} className="p-1 rounded-md hover:bg-stone-100 text-stone-400">
-                <X size={18} />
-              </button>
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center">
+              <Building2 size={20} className="text-purple-600" />
             </div>
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Nama Vendor</label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Kategori</label>
-                  <input
-                    type="text"
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    placeholder="WO, MUA, dll"
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Grup Label</label>
-                  <input
-                    type="text"
-                    value={form.group_label}
-                    onChange={(e) => setForm({ ...form, group_label: e.target.value })}
-                    placeholder="A, B, dll"
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Kontak</label>
-                <input
-                  type="text"
-                  value={form.contact}
-                  onChange={(e) => setForm({ ...form, contact: e.target.value })}
-                  placeholder="No. HP / Instagram / Email"
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Catatan</label>
-                <textarea
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  rows={2}
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300 resize-none"
-                />
-              </div>
-              <div className="flex gap-2 pt-2">
-                <button type="button" onClick={resetForm} className="flex-1 py-2 rounded-lg border border-stone-200 text-sm text-stone-600 hover:bg-stone-50">
-                  Batal
-                </button>
-                <button type="submit" className="flex-1 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700">
-                  {editingId ? 'Simpan' : 'Tambah'}
-                </button>
-              </div>
-            </form>
+            <div>
+              <p className="text-xs text-stone-500">Total All-in</p>
+              <p className="text-lg font-semibold text-stone-800">
+                {formatCurrency(vendors.filter(v => v.type === 'All-in').reduce((sum, v) => sum + Number(v.deal_price), 0))}
+              </p>
+            </div>
           </div>
         </div>
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+              <Building2 size={20} className="text-blue-600" />
+            </div>
+            <div>
+              <p className="text-xs text-stone-500">Total Satuan</p>
+              <p className="text-lg font-semibold text-stone-800">
+                {formatCurrency(vendors.filter(v => v.type === 'Satuan').reduce((sum, v) => sum + Number(v.deal_price), 0))}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-stone-100 rounded-lg flex items-center justify-center">
+              <Building2 size={20} className="text-stone-600" />
+            </div>
+            <div>
+              <p className="text-xs text-stone-500">Total Vendor</p>
+              <p className="text-lg font-semibold text-stone-800">{vendors.length}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter */}
+      <div className="flex gap-2 flex-wrap">
+        {(['Semua', 'All-in', 'Satuan'] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setFilterType(t)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
+              filterType === t
+                ? 'border-stone-800 bg-stone-800 text-white'
+                : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
+            }`}
+          >
+            {t}
+            {t !== 'Semua' && (
+              <span className="ml-2 text-xs opacity-75">
+                ({vendors.filter(v => v.type === t).length})
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Form */}
+      {showForm && (
+        <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-stone-200 p-6 space-y-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold text-stone-800">
+              {editingId ? 'Edit Vendor' : 'Tambah Vendor Baru'}
+            </h3>
+            <button type="button" onClick={resetForm} className="p-2 hover:bg-stone-100 rounded-lg">
+              <X size={20} className="text-stone-500" />
+            </button>
+          </div>
+
+          {/* Nama */}
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+              Nama Vendor <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              required
+              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+            />
+          </div>
+
+          {/* Tipe */}
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">Tipe Vendor</label>
+            <div className="flex gap-2">
+              {(['All-in', 'Satuan'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setForm({ ...form, type: t });
+                    if (t === 'All-in') setForm(prev => ({ ...prev, category: 'WO' }));
+                  }}
+                  className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors ${
+                    form.type === t
+                      ? typeBadge(t) + ' border-current'
+                      : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Kategori */}
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">Kategori</label>
+            <select
+              value={form.category}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              disabled={form.type === 'All-in'}
+              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300 disabled:bg-stone-100 disabled:cursor-not-allowed"
+            >
+              {VENDOR_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Checklist Detail Paket */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <label className="block text-sm font-medium text-stone-700">
+                <ListChecks size={16} className="inline mr-2" />
+                Checklist Detail Paket
+              </label>
+              <span className="text-xs text-stone-500">
+                {countCheckedItems(checklist)} item tercentang
+              </span>
+            </div>
+            <div className="bg-stone-50 rounded-lg p-4 border border-stone-200 space-y-2 max-h-80 overflow-y-auto">
+              {(CHECKLIST_TEMPLATES[form.category] || []).map((item) => {
+                const isChecked = checklist[item.id]?.checked || false;
+                const notes = checklist[item.id]?.notes || '';
+                return (
+                  <div key={item.id} className="p-2 hover:bg-white rounded-lg transition-colors">
+                    <div className="flex items-start gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleChecklist(item.id)}
+                        className="flex-shrink-0 mt-0.5"
+                      >
+                        {isChecked ? (
+                          <CheckSquare size={20} className="text-emerald-600" />
+                        ) : (
+                          <Square size={20} className="text-stone-400" />
+                        )}
+                      </button>
+                      <div className="flex-1">
+                        <p className={`text-sm ${isChecked ? 'text-stone-800 font-medium' : 'text-stone-600'}`}>
+                          {item.question}
+                        </p>
+                        {item.description && (
+                          <p className="text-xs text-stone-500 mt-0.5">{item.description}</p>
+                        )}
+                        <input
+                          type="text"
+                          value={notes}
+                          onChange={(e) => handleChangeChecklistNote(item.id, e.target.value)}
+                          placeholder="Catatan (opsional)..."
+                          className="w-full mt-2 text-xs px-3 py-1.5 border-l-2 rounded-r-lg focus:ring-2 outline-none transition-colors border-stone-300 bg-white focus:ring-stone-300"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Custom Checklist */}
+            {customChecklist.length > 0 && (
+              <div className="mt-4">
+                <div className="bg-amber-50 rounded-lg p-4 border border-amber-200 space-y-2">
+                  <p className="text-sm font-medium text-stone-700 mb-2">Checklist Custom</p>
+                  {customChecklist.map((item) => {
+                    const isChecked = checklist[item.id]?.checked || false;
+                    const notes = checklist[item.id]?.notes || '';
+                    return (
+                      <div key={item.id} className="p-2 hover:bg-white rounded-lg transition-colors">
+                        <div className="flex items-start gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleChecklist(item.id)}
+                            className="flex-shrink-0 mt-0.5"
+                          >
+                            {isChecked ? (
+                              <CheckSquare size={20} className="text-amber-600" />
+                            ) : (
+                              <Square size={20} className="text-stone-400" />
+                            )}
+                          </button>
+                          <div className="flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <p className={`text-sm ${isChecked ? 'text-stone-800 font-medium' : 'text-stone-600'}`}>
+                                  {item.question}
+                                </p>
+                                {item.description && (
+                                  <p className="text-xs text-stone-500 mt-0.5">{item.description}</p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveCustomChecklist(item.id)}
+                                className="p-1 hover:bg-red-50 rounded"
+                              >
+                                <Trash2 size={14} className="text-red-500" />
+                              </button>
+                            </div>
+                            <input
+                              type="text"
+                              value={notes}
+                              onChange={(e) => handleChangeChecklistNote(item.id, e.target.value)}
+                              placeholder="Catatan (opsional)..."
+                              className="w-full mt-2 text-xs px-3 py-1.5 border-l-2 rounded-r-lg focus:ring-2 outline-none border-stone-300 bg-white focus:ring-stone-300"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Add Custom Checklist */}
+            <div className="mt-4">
+              {!showCustomForm ? (
+                <button
+                  type="button"
+                  onClick={() => setShowCustomForm(true)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-stone-300 text-stone-600 rounded-lg hover:bg-stone-50 hover:border-stone-400 transition-colors text-sm font-medium"
+                >
+                  <Plus size={16} />
+                  Tambah Checklist Custom
+                </button>
+              ) : (
+                <div className="bg-stone-50 rounded-lg p-4 border border-stone-200 space-y-3">
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1.5">Pertanyaan</label>
+                    <input
+                      type="text"
+                      value={customQuestion}
+                      onChange={(e) => setCustomQuestion(e.target.value)}
+                      placeholder="Contoh: Apakah termasuk biaya transportasi?"
+                      className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1.5">Deskripsi (opsional)</label>
+                    <input
+                      type="text"
+                      value={customDescription}
+                      onChange={(e) => setCustomDescription(e.target.value)}
+                      placeholder="Penjelasan detail..."
+                      className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { setShowCustomForm(false); setCustomQuestion(''); setCustomDescription(''); }}
+                      className="flex-1 px-4 py-2 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 text-sm font-medium"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddCustomChecklist}
+                      className="flex-1 px-4 py-2 bg-stone-800 text-white rounded-lg hover:bg-stone-700 text-sm font-medium"
+                    >
+                      Tambah
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Kontak */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">WhatsApp</label>
+              <input
+                type="tel"
+                value={form.contact_wa}
+                onChange={(e) => setForm({ ...form, contact_wa: e.target.value })}
+                placeholder="08xxxxxxxxxx"
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Email</label>
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="email@vendor.com"
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+          </div>
+
+          {/* Alamat */}
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">Alamat</label>
+            <textarea
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              placeholder="Alamat vendor..."
+              rows={2}
+              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300 resize-none"
+            />
+          </div>
+
+          {/* Harga */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Harga Deal</label>
+              <input
+                type="number"
+                value={form.deal_price}
+                onChange={(e) => setForm({ ...form, deal_price: e.target.value })}
+                placeholder="0"
+                min="0"
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">DP</label>
+              <input
+                type="number"
+                value={form.dp_amount}
+                onChange={(e) => setForm({ ...form, dp_amount: e.target.value })}
+                placeholder="0"
+                min="0"
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+          </div>
+
+          {/* Jatuh Tempo */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Jatuh Tempo DP</label>
+              <input
+                type="date"
+                value={form.due_date_dp}
+                onChange={(e) => setForm({ ...form, due_date_dp: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Jatuh Tempo Pelunasan</label>
+              <input
+                type="date"
+                value={form.due_date_final}
+                onChange={(e) => setForm({ ...form, due_date_final: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+          </div>
+
+          {/* Status Kontrak */}
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">Status Kontrak</label>
+            <div className="flex gap-2 flex-wrap">
+              {CONTRACT_STATUSES.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setForm({ ...form, contract_status: status })}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium border-2 transition-colors ${
+                    form.contract_status === status
+                      ? statusBadge(status) + ' border-current'
+                      : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Rating & Review */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Rating (1-5)</label>
+              <input
+                type="number"
+                value={form.rating}
+                onChange={(e) => setForm({ ...form, rating: e.target.value })}
+                placeholder="1-5"
+                min="1"
+                max="5"
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-stone-700 mb-1.5">Review</label>
+              <input
+                type="text"
+                value={form.review}
+                onChange={(e) => setForm({ ...form, review: e.target.value })}
+                placeholder="Review singkat..."
+                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              />
+            </div>
+          </div>
+
+          {/* Catatan */}
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">Catatan</label>
+            <textarea
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Catatan tambahan..."
+              rows={2}
+              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300 resize-none"
+            />
+          </div>
+
+          {/* Foto */}
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+              <ImageIcon size={16} className="inline mr-1.5" />
+              Foto Vendor ({form.photos.length}/5)
+            </label>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-3">
+              {form.photos.map((url, i) => (
+                <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-stone-200 group">
+                  <img src={url} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePhoto(i)}
+                    className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 hover:bg-red-500 transition-all"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+              {form.photos.length < 5 && (
+                <div className="aspect-square rounded-lg border-2 border-dashed border-stone-300 flex flex-col items-center justify-center gap-1">
+                  <input
+                    type="url"
+                    value={newPhotoUrl}
+                    onChange={(e) => setNewPhotoUrl(e.target.value)}
+                    placeholder="URL foto..."
+                    className="w-full px-2 py-1 text-xs border-0 focus:outline-none text-center"
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddPhoto(); } }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddPhoto}
+                    className="text-xs text-stone-600 hover:text-stone-800"
+                  >
+                    Tambah
+                  </button>
+                </div>
+              )}
+            </div>
+            <p className="text-xs text-stone-500">
+              Tambahkan URL foto contoh hasil kerja vendor (makanan, dekorasi, venue, dll). Maksimal 5 foto.
+            </p>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3 pt-4 border-t border-stone-100">
+            <button
+              type="button"
+              onClick={resetForm}
+              className="flex-1 px-5 py-2.5 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 text-sm font-medium"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-5 py-2.5 bg-stone-800 text-white rounded-lg hover:bg-stone-700 text-sm font-medium"
+            >
+              {editingId ? 'Update' : 'Simpan'}
+            </button>
+          </div>
+        </form>
       )}
 
-      {/* Vendor cards */}
-      {vendors.length === 0 ? (
-        <div className="bg-white rounded-xl border border-stone-200 p-8 text-center text-stone-400 text-sm">
-          Belum ada vendor.
+      {/* Vendor Cards */}
+      {filteredVendors.length === 0 ? (
+        <div className="bg-white rounded-xl border border-stone-200 p-12 text-center">
+          <Building2 size={48} className="text-stone-300 mx-auto mb-4" />
+          <p className="text-stone-500 font-medium">Belum ada vendor</p>
+          <p className="text-sm text-stone-400 mt-1">Mulai tambahkan vendor untuk pernikahan Anda</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {vendors.map((vendor) => {
-            const vendorPhotos = photos[vendor.id] || [];
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredVendors.map((vendor) => {
+            const progress = vendor.deal_price > 0 ? (vendor.dp_amount / vendor.deal_price) * 100 : 0;
             const currentIdx = carouselIndex[vendor.id] || 0;
+            const vendorPhotos = vendor.photos || [];
 
             return (
               <div key={vendor.id} className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-                {/* Photo carousel */}
+                {/* Photo Carousel */}
                 {vendorPhotos.length > 0 && (
                   <div className="relative aspect-video bg-stone-100">
                     <img
@@ -246,13 +885,13 @@ export default function Vendors() {
                     {vendorPhotos.length > 1 && (
                       <>
                         <button
-                          onClick={() => prevPhoto(vendor.id)}
+                          onClick={() => prevPhoto(vendor.id, vendorPhotos.length)}
                           className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white text-stone-600 shadow-sm"
                         >
                           <ChevronLeft size={16} />
                         </button>
                         <button
-                          onClick={() => nextPhoto(vendor.id)}
+                          onClick={() => nextPhoto(vendor.id, vendorPhotos.length)}
                           className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white text-stone-600 shadow-sm"
                         >
                           <ChevronRight size={16} />
@@ -266,88 +905,268 @@ export default function Vendors() {
                 )}
 
                 <div className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="text-sm font-semibold text-stone-800">{vendor.name}</h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        {vendor.category && (
-                          <span className="text-xs text-stone-500">{vendor.category}</span>
-                        )}
-                        {vendor.group_label && (
-                          <span className="text-xs px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">
-                            {vendor.group_label}
-                          </span>
-                        )}
+                  {/* Header */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-stone-800 truncate">{vendor.name}</h3>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${typeBadge(vendor.type)}`}>
+                          {vendor.type}
+                        </span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">
+                          {vendor.category}
+                        </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => handleEdit(vendor)} className="p-1.5 rounded-md hover:bg-stone-100 text-stone-400 hover:text-stone-600">
-                        <Pencil size={14} />
-                      </button>
-                      <button onClick={() => handleDelete(vendor.id)} className="p-1.5 rounded-md hover:bg-red-50 text-stone-400 hover:text-red-500">
-                        <Trash2 size={14} />
-                      </button>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ml-2 ${statusBadge(vendor.contract_status)}`}>
+                      {vendor.contract_status}
+                    </span>
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div className="mb-3">
+                    <div className="flex justify-between text-xs text-stone-500 mb-1">
+                      <span>Progress Pembayaran</span>
+                      <span>{progress.toFixed(0)}%</span>
+                    </div>
+                    <div className="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-600 transition-all"
+                        style={{ width: `${progress}%` }}
+                      />
                     </div>
                   </div>
 
-                  {vendor.contact && (
-                    <p className="text-xs text-stone-500 mt-2">{vendor.contact}</p>
-                  )}
-                  {vendor.notes && (
-                    <p className="text-xs text-stone-400 mt-1">{vendor.notes}</p>
-                  )}
-
-                  {/* Photos section */}
-                  <div className="mt-3 pt-3 border-t border-stone-100">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-stone-400">{vendorPhotos.length} foto</span>
-                      <button
-                        onClick={() => setShowPhotoForm(showPhotoForm === vendor.id ? null : vendor.id)}
-                        className="flex items-center gap-1 text-xs text-stone-500 hover:text-stone-700"
-                      >
-                        <Image size={12} />
-                        Tambah Foto
-                      </button>
+                  {/* Info */}
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-stone-500">Harga Deal:</span>
+                      <span className="font-semibold text-stone-800">{formatCurrency(Number(vendor.deal_price))}</span>
                     </div>
-
-                    {showPhotoForm === vendor.id && (
-                      <div className="mt-2 flex gap-2">
-                        <input
-                          type="url"
-                          value={photoUrl}
-                          onChange={(e) => setPhotoUrl(e.target.value)}
-                          placeholder="URL foto..."
-                          className="flex-1 px-2 py-1.5 rounded-md border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-stone-300"
-                        />
-                        <button
-                          onClick={() => handleAddPhoto(vendor.id)}
-                          className="px-3 py-1.5 rounded-md bg-stone-800 text-white text-xs font-medium hover:bg-stone-700"
-                        >
-                          Tambah
-                        </button>
+                    <div className="flex justify-between">
+                      <span className="text-stone-500">DP:</span>
+                      <span className="font-medium text-stone-700">{formatCurrency(Number(vendor.dp_amount))}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-stone-500">Sisa:</span>
+                      <span className="font-medium text-rose-600">{formatCurrency(Number(vendor.deal_price) - Number(vendor.dp_amount))}</span>
+                    </div>
+                    {vendor.due_date_final && (
+                      <div className="flex items-center gap-2 text-xs text-stone-500 pt-2 border-t border-stone-100">
+                        <Calendar size={12} />
+                        <span>Jatuh tempo: {new Date(vendor.due_date_final).toLocaleDateString('id-ID')}</span>
                       </div>
                     )}
+                  </div>
 
-                    {vendorPhotos.length > 0 && (
-                      <div className="flex gap-1 mt-2 overflow-x-auto">
-                        {vendorPhotos.map((url, idx) => (
-                          <div key={idx} className="relative shrink-0 w-12 h-12 rounded-md overflow-hidden group">
-                            <img src={url} alt="" className="w-full h-full object-cover" />
-                            <button
-                              onClick={() => handleDeletePhoto(vendor.id, url)}
-                              className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
-                            >
-                              <Trash2 size={12} className="text-white" />
-                            </button>
-                          </div>
-                        ))}
+                  {/* Checklist Summary */}
+                  {vendor.checklist && countCheckedItems(vendor.checklist) > 0 && (
+                    <div className="mt-3 pt-3 border-t border-stone-100">
+                      <div className="flex items-center gap-2 text-xs text-stone-600">
+                        <ListChecks size={14} className="text-emerald-600" />
+                        <span className="font-medium">
+                          {countCheckedItems(vendor.checklist)} item termasuk
+                        </span>
                       </div>
-                    )}
+                    </div>
+                  )}
+
+                  {/* Audit Info */}
+                  <div className="mt-3 pt-3 border-t border-stone-100">
+                    <AuditBadge 
+                      updatedBy={vendor.updated_by} 
+                      updatedAt={vendor.updated_at}
+                      createdAt={vendor.created_at}
+                    />
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-2 mt-4 pt-4 border-t border-stone-100">
+                    <button
+                      onClick={() => setDetailVendorId(vendor.id)}
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors font-medium"
+                    >
+                      <Eye size={12} />
+                      Detail
+                    </button>
+                    <button
+                      onClick={() => handleEdit(vendor)}
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors font-medium"
+                    >
+                      <Pencil size={12} />
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(vendor.id, vendor.name)}
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium"
+                    >
+                      <Trash2 size={12} />
+                      Hapus
+                    </button>
                   </div>
                 </div>
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Detail Modal */}
+      {detailVendor && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b border-stone-200 p-4 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-stone-800">{detailVendor.name}</h2>
+              <button onClick={() => setDetailVendorId(null)} className="p-2 hover:bg-stone-100 rounded-lg">
+                <X size={20} className="text-stone-500" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              {/* Photos */}
+              {detailVendor.photos && detailVendor.photos.length > 0 && (
+                <div className="grid grid-cols-2 gap-2">
+                  {detailVendor.photos.map((url, i) => (
+                    <img key={i} src={url} alt={`Foto ${i + 1}`} className="w-full aspect-square object-cover rounded-lg" />
+                  ))}
+                </div>
+              )}
+
+              {/* Info */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p className="text-stone-500">Tipe</p>
+                  <p className="font-medium">{detailVendor.type}</p>
+                </div>
+                <div>
+                  <p className="text-stone-500">Kategori</p>
+                  <p className="font-medium">{detailVendor.category}</p>
+                </div>
+                <div>
+                  <p className="text-stone-500">Status</p>
+                  <p className="font-medium">{detailVendor.contract_status}</p>
+                </div>
+                <div>
+                  <p className="text-stone-500">Rating</p>
+                  <p className="font-medium">{detailVendor.rating ? `${detailVendor.rating}/5` : '-'}</p>
+                </div>
+              </div>
+
+              {/* Contact */}
+              {(detailVendor.contact_wa || detailVendor.email || detailVendor.address) && (
+                <div className="space-y-2 text-sm">
+                  <h3 className="font-semibold text-stone-800">Kontak</h3>
+                  {detailVendor.contact_wa && (
+                    <div className="flex items-center gap-2">
+                      <Phone size={14} className="text-stone-400" />
+                      <span>{detailVendor.contact_wa}</span>
+                    </div>
+                  )}
+                  {detailVendor.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail size={14} className="text-stone-400" />
+                      <span>{detailVendor.email}</span>
+                    </div>
+                  )}
+                  {detailVendor.address && (
+                    <div className="flex items-start gap-2">
+                      <MapPin size={14} className="text-stone-400 mt-0.5" />
+                      <span>{detailVendor.address}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Pricing */}
+              <div className="space-y-2 text-sm">
+                <h3 className="font-semibold text-stone-800">Pembayaran</h3>
+                <div className="flex justify-between">
+                  <span className="text-stone-500">Harga Deal</span>
+                  <span className="font-semibold">{formatCurrency(Number(detailVendor.deal_price))}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-stone-500">DP</span>
+                  <span>{formatCurrency(Number(detailVendor.dp_amount))}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-stone-500">Sisa</span>
+                  <span className="font-medium text-rose-600">{formatCurrency(Number(detailVendor.deal_price) - Number(detailVendor.dp_amount))}</span>
+                </div>
+                {detailVendor.due_date_dp && (
+                  <div className="flex justify-between text-xs text-stone-500">
+                    <span>Jatuh Tempo DP</span>
+                    <span>{new Date(detailVendor.due_date_dp).toLocaleDateString('id-ID')}</span>
+                  </div>
+                )}
+                {detailVendor.due_date_final && (
+                  <div className="flex justify-between text-xs text-stone-500">
+                    <span>Jatuh Tempo Pelunasan</span>
+                    <span>{new Date(detailVendor.due_date_final).toLocaleDateString('id-ID')}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Checklist */}
+              {detailVendor.checklist && countCheckedItems(detailVendor.checklist) > 0 && (
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-stone-800">Checklist Paket</h3>
+                  <div className="space-y-1">
+                    {Object.entries(detailVendor.checklist)
+                      .filter(([_, item]) => item.checked)
+                      .map(([id, item]) => (
+                        <div key={id} className="flex items-start gap-2 text-sm">
+                          <CheckSquare size={16} className="text-emerald-600 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <p className="text-stone-700">{id.replace(/_/g, ' ')}</p>
+                            {item.notes && <p className="text-xs text-stone-500">{item.notes}</p>}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Review */}
+              {detailVendor.review && (
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-stone-800">Review</h3>
+                  <p className="text-sm text-stone-600">{detailVendor.review}</p>
+                </div>
+              )}
+
+              {/* Notes */}
+              {detailVendor.notes && (
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-stone-800">Catatan</h3>
+                  <p className="text-sm text-stone-600">{detailVendor.notes}</p>
+                </div>
+              )}
+
+              {/* Audit */}
+              <div className="pt-4 border-t border-stone-100">
+                <AuditBadge 
+                  updatedBy={detailVendor.updated_by} 
+                  updatedAt={detailVendor.updated_at}
+                  createdAt={detailVendor.created_at}
+                />
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2 pt-4 border-t border-stone-100">
+                <button
+                  onClick={() => { setDetailVendorId(null); handleEdit(detailVendor); }}
+                  className="flex-1 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 text-sm font-medium"
+                >
+                  Edit Vendor
+                </button>
+                <button
+                  onClick={() => setDetailVendorId(null)}
+                  className="flex-1 px-4 py-2.5 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 text-sm font-medium"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

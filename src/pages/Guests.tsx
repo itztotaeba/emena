@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import AuditBadge from '../components/AuditBadge';
 import { Plus, Pencil, Trash2, X } from 'lucide-react';
 
 interface Guest {
@@ -9,6 +11,10 @@ interface Guest {
   status: 'no_response' | 'attending' | 'not_attending';
   category: string | null;
   circle: string | null;
+  created_by?: string | null;
+  updated_by?: string | null;
+  created_at?: string;
+  updated_at?: string | null;
 }
 
 const STATUS_OPTIONS = [
@@ -46,6 +52,8 @@ export default function Guests() {
     setShowForm(false);
   };
 
+  const { user } = useAuth();
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const payload = {
@@ -54,12 +62,13 @@ export default function Guests() {
       status: form.status,
       category: form.category || null,
       circle: form.circle || null,
+      updated_by: user?.id,
     };
 
     if (editingId) {
       await supabase.from('guests').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('guests').insert(payload);
+      await supabase.from('guests').insert({ ...payload, created_by: user?.id });
     }
     resetForm();
     window.location.reload();
@@ -250,7 +259,14 @@ export default function Guests() {
               ) : (
                 filteredGuests.map((guest) => (
                   <tr key={guest.id} className="border-b border-stone-50 hover:bg-stone-50/50">
-                    <td className="px-4 py-3 text-stone-700 font-medium">{guest.name}</td>
+                    <td className="px-4 py-3">
+                      <div className="text-stone-700 font-medium">{guest.name}</div>
+                      <AuditBadge 
+                        updatedBy={guest.updated_by} 
+                        updatedAt={guest.updated_at}
+                        createdAt={guest.created_at}
+                      />
+                    </td>
                     <td className="px-4 py-3 text-center text-stone-500">{guest.pax}</td>
                     <td className="px-4 py-3">{getStatusBadge(guest.status)}</td>
                     <td className="px-4 py-3 text-stone-500">{guest.category || '—'}</td>

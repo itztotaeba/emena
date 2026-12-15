@@ -173,7 +173,14 @@ npm install
 npm run dev
 ```
 
-### 6. Deploy
+### 6. Migration Audit Trail & Enhanced Vendor
+
+Jika kamu sudah memiliki database yang berjalan, jalankan file `migration-audit-trail.sql` di SQL Editor untuk menambahkan:
+- **Audit trail**: tracking siapa yang menambah/edit data (created_by, updated_by, updated_at)
+- **Enhanced vendor**: detail lengkap vendor (kontak, harga, DP, jatuh tempo, checklist paket, foto, dll)
+- **Profiles table**: untuk menyimpan nama user
+
+### 7. Deploy
 
 Push ke GitHub dan deploy ke Vercel. Jangan lupa tambahkan environment variables di Vercel dashboard.
 

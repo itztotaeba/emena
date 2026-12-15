@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import AuditBadge from '../components/AuditBadge';
 import { Plus, Pencil, Trash2, X, ExternalLink, Check } from 'lucide-react';
 
 interface SeserahanItem {
@@ -9,6 +11,10 @@ interface SeserahanItem {
   price: number | null;
   shop_link: string | null;
   is_bought: boolean;
+  created_by?: string | null;
+  updated_by?: string | null;
+  created_at?: string;
+  updated_at?: string | null;
 }
 
 export default function Seserahan() {
@@ -39,6 +45,8 @@ export default function Seserahan() {
     setShowForm(false);
   };
 
+  const { user } = useAuth();
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const payload = {
@@ -47,12 +55,13 @@ export default function Seserahan() {
       price: form.price ? Number(form.price) : null,
       shop_link: form.shop_link || null,
       is_bought: form.is_bought,
+      updated_by: user?.id,
     };
 
     if (editingId) {
       await supabase.from('seserahan_items').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('seserahan_items').insert(payload);
+      await supabase.from('seserahan_items').insert({ ...payload, created_by: user?.id });
     }
     resetForm();
     window.location.reload();
@@ -219,7 +228,14 @@ export default function Seserahan() {
               ) : (
                 items.map((item) => (
                   <tr key={item.id} className="border-b border-stone-50 hover:bg-stone-50/50">
-                    <td className="px-4 py-3 text-stone-700 font-medium">{item.name}</td>
+                    <td className="px-4 py-3">
+                      <div className="text-stone-700 font-medium">{item.name}</div>
+                      <AuditBadge 
+                        updatedBy={item.updated_by} 
+                        updatedAt={item.updated_at}
+                        createdAt={item.created_at}
+                      />
+                    </td>
                     <td className="px-4 py-3 text-stone-500">{item.category || '—'}</td>
                     <td className="px-4 py-3 text-right text-stone-700">{item.price ? formatCurrency(Number(item.price)) : '—'}</td>
                     <td className="px-4 py-3 text-center">

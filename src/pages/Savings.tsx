@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import AuditBadge from '../components/AuditBadge';
 import { Plus, Trash2, X } from 'lucide-react';
 
 interface Saving {
@@ -7,6 +9,10 @@ interface Saving {
   source: string | null;
   amount: number;
   date: string;
+  created_by?: string | null;
+  updated_by?: string | null;
+  created_at?: string;
+  updated_at?: string | null;
 }
 
 interface SavingsTarget {
@@ -41,12 +47,16 @@ export default function Savings() {
     setLoading(false);
   };
 
+  const { user } = useAuth();
+
   const handleAddSaving = async (e: FormEvent) => {
     e.preventDefault();
     await supabase.from('savings').insert({
       source: form.source || null,
       amount: Number(form.amount),
       date: form.date,
+      created_by: user?.id,
+      updated_by: user?.id,
     });
     setForm({ source: '', amount: '', date: '' });
     setShowForm(false);
@@ -244,7 +254,14 @@ export default function Savings() {
               ) : (
                 savings.map((s) => (
                   <tr key={s.id} className="border-b border-stone-50 hover:bg-stone-50/50">
-                    <td className="px-4 py-3 text-stone-700">{new Date(s.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                    <td className="px-4 py-3">
+                      <div className="text-stone-700">{new Date(s.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                      <AuditBadge 
+                        updatedBy={s.updated_by} 
+                        updatedAt={s.updated_at}
+                        createdAt={s.created_at}
+                      />
+                    </td>
                     <td className="px-4 py-3 text-stone-500">{s.source || '—'}</td>
                     <td className="px-4 py-3 text-right text-stone-700 font-medium">{formatCurrency(Number(s.amount))}</td>
                     <td className="px-4 py-3">

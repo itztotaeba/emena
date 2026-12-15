@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import AuditBadge from '../components/AuditBadge';
 import { Plus, Pencil, Trash2, X, CheckCircle2, Circle, Clock } from 'lucide-react';
 
 interface Task {
@@ -8,6 +10,10 @@ interface Task {
   description: string | null;
   status: 'todo' | 'in_progress' | 'done';
   due_date: string | null;
+  created_by?: string | null;
+  updated_by?: string | null;
+  created_at?: string;
+  updated_at?: string | null;
 }
 
 const STATUS_OPTIONS = [
@@ -45,6 +51,8 @@ export default function Timeline() {
     setShowForm(false);
   };
 
+  const { user } = useAuth();
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const payload = {
@@ -52,12 +60,13 @@ export default function Timeline() {
       description: form.description || null,
       status: form.status,
       due_date: form.due_date || null,
+      updated_by: user?.id,
     };
 
     if (editingId) {
       await supabase.from('tasks').update(payload).eq('id', editingId);
     } else {
-      await supabase.from('tasks').insert(payload);
+      await supabase.from('tasks').insert({ ...payload, created_by: user?.id });
     }
     resetForm();
     window.location.reload();
@@ -231,6 +240,13 @@ export default function Timeline() {
                       {new Date(task.due_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
                   )}
+                </div>
+                <div className="mt-2">
+                  <AuditBadge 
+                    updatedBy={task.updated_by} 
+                    updatedAt={task.updated_at}
+                    createdAt={task.created_at}
+                  />
                 </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
