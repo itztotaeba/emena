@@ -1,0 +1,262 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { supabase } from '../lib/supabase';
+import { Plus, Trash2, X } from 'lucide-react';
+
+interface Saving {
+  id: string;
+  source: string | null;
+  amount: number;
+  date: string;
+}
+
+interface SavingsTarget {
+  id: string;
+  month: string;
+  target: number;
+}
+
+export default function Savings() {
+  const [savings, setSavings] = useState<Saving[]>([]);
+  const [targets, setTargets] = useState<SavingsTarget[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [showTargetForm, setShowTargetForm] = useState(false);
+  const [form, setForm] = useState({ source: '', amount: '', date: '' });
+  const [targetForm, setTargetForm] = useState({ month: '', target: '' });
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    const [savingsRes, targetsRes] = await Promise.all([
+      supabase.from('savings').select('*').order('date', { ascending: false }),
+      supabase.from('savings_target').select('*').order('month', { ascending: false }),
+    ]);
+    if (savingsRes.data) setSavings(savingsRes.data);
+    if (targetsRes.data) setTargets(targetsRes.data);
+    setLoading(false);
+  };
+
+  const handleAddSaving = async (e: FormEvent) => {
+    e.preventDefault();
+    await supabase.from('savings').insert({
+      source: form.source || null,
+      amount: Number(form.amount),
+      date: form.date,
+    });
+    setForm({ source: '', amount: '', date: '' });
+    setShowForm(false);
+    window.location.reload();
+  };
+
+  const handleAddTarget = async (e: FormEvent) => {
+    e.preventDefault();
+    await supabase.from('savings_target').insert({
+      month: targetForm.month,
+      target: Number(targetForm.target),
+    });
+    setTargetForm({ month: '', target: '' });
+    setShowTargetForm(false);
+    window.location.reload();
+  };
+
+  const handleDeleteSaving = async (id: string) => {
+    if (!confirm('Hapus catatan tabungan ini?')) return;
+    await supabase.from('savings').delete().eq('id', id);
+    window.location.reload();
+  };
+
+  const totalSaved = savings.reduce((sum, s) => sum + Number(s.amount), 0);
+  const totalTarget = targets.reduce((sum, t) => sum + Number(t.target), 0);
+  const progress = totalTarget > 0 ? Math.round((totalSaved / totalTarget) * 100) : 0;
+
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+
+  if (loading) return <div className="text-stone-400 text-sm">Memuat...</div>;
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-stone-800">Tabungan</h1>
+          <p className="text-sm text-stone-400 mt-1">Catat dan pantau tabungan pernikahan</p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setShowTargetForm(true)}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-200 text-sm font-medium text-stone-600 hover:bg-stone-50 transition-colors"
+          >
+            Target Bulanan
+          </button>
+          <button
+            onClick={() => setShowForm(true)}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
+          >
+            <Plus size={16} />
+            Tambah
+          </button>
+        </div>
+      </div>
+
+      {/* Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <p className="text-xs text-stone-400 uppercase tracking-wide">Total Terkumpul</p>
+          <p className="text-lg font-semibold text-stone-800 mt-1">{formatCurrency(totalSaved)}</p>
+        </div>
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <p className="text-xs text-stone-400 uppercase tracking-wide">Total Target</p>
+          <p className="text-lg font-semibold text-stone-800 mt-1">{formatCurrency(totalTarget)}</p>
+        </div>
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <p className="text-xs text-stone-400 uppercase tracking-wide">Progres</p>
+          <div className="flex items-center gap-3 mt-1">
+            <div className="flex-1 h-2 bg-stone-100 rounded-full overflow-hidden">
+              <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${Math.min(progress, 100)}%` }} />
+            </div>
+            <span className="text-sm font-medium text-stone-700">{progress}%</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Add Saving Modal */}
+      {showForm && (
+        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-stone-800">Tambah Tabungan</h2>
+              <button onClick={() => setShowForm(false)} className="p-1 rounded-md hover:bg-stone-100 text-stone-400">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleAddSaving} className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Sumber</label>
+                <input
+                  type="text"
+                  value={form.source}
+                  onChange={(e) => setForm({ ...form, source: e.target.value })}
+                  placeholder="Contoh: Gaji, Bonus, dll"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Nominal</label>
+                <input
+                  type="number"
+                  value={form.amount}
+                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                  required
+                  min="0"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Tanggal</label>
+                <input
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowForm(false)} className="flex-1 py-2 rounded-lg border border-stone-200 text-sm text-stone-600 hover:bg-stone-50">
+                  Batal
+                </button>
+                <button type="submit" className="flex-1 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700">
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Target Modal */}
+      {showTargetForm && (
+        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-stone-800">Target Tabungan Bulanan</h2>
+              <button onClick={() => setShowTargetForm(false)} className="p-1 rounded-md hover:bg-stone-100 text-stone-400">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleAddTarget} className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Bulan</label>
+                <input
+                  type="month"
+                  value={targetForm.month}
+                  onChange={(e) => setTargetForm({ ...targetForm, month: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Target</label>
+                <input
+                  type="number"
+                  value={targetForm.target}
+                  onChange={(e) => setTargetForm({ ...targetForm, target: e.target.value })}
+                  required
+                  min="0"
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowTargetForm(false)} className="flex-1 py-2 rounded-lg border border-stone-200 text-sm text-stone-600 hover:bg-stone-50">
+                  Batal
+                </button>
+                <button type="submit" className="flex-1 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700">
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Savings list */}
+      <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-stone-100">
+                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Tanggal</th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Sumber</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Nominal</th>
+                <th className="px-4 py-3 w-12"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {savings.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center text-stone-400">Belum ada catatan tabungan.</td>
+                </tr>
+              ) : (
+                savings.map((s) => (
+                  <tr key={s.id} className="border-b border-stone-50 hover:bg-stone-50/50">
+                    <td className="px-4 py-3 text-stone-700">{new Date(s.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                    <td className="px-4 py-3 text-stone-500">{s.source || '—'}</td>
+                    <td className="px-4 py-3 text-right text-stone-700 font-medium">{formatCurrency(Number(s.amount))}</td>
+                    <td className="px-4 py-3">
+                      <button onClick={() => handleDeleteSaving(s.id)} className="p-1.5 rounded-md hover:bg-red-50 text-stone-400 hover:text-red-500">
+                        <Trash2 size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

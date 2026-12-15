@@ -1,0 +1,272 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { supabase } from '../lib/supabase';
+import { Plus, Pencil, Trash2, X } from 'lucide-react';
+
+interface Guest {
+  id: string;
+  name: string;
+  pax: number;
+  status: 'no_response' | 'attending' | 'not_attending';
+  category: string | null;
+  circle: string | null;
+}
+
+const STATUS_OPTIONS = [
+  { value: 'no_response', label: 'Belum Respon' },
+  { value: 'attending', label: 'Hadir' },
+  { value: 'not_attending', label: 'Tidak Hadir' },
+];
+
+export default function Guests() {
+  const [guests, setGuests] = useState<Guest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: '', pax: '1', status: 'no_response', category: '', circle: '' });
+  const [filter, setFilter] = useState<string>('all');
+
+  useEffect(() => {
+    loadGuests();
+  }, []);
+
+  const loadGuests = async () => {
+    setLoading(true);
+    const { data, error } = await supabase.from('guests').select('*').order('created_at', { ascending: false });
+    if (!error && data) setGuests(data);
+    setLoading(false);
+  };
+
+  const resetForm = () => {
+    setForm({ name: '', pax: '1', status: 'no_response', category: '', circle: '' });
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const payload = {
+      name: form.name,
+      pax: Number(form.pax),
+      status: form.status,
+      category: form.category || null,
+      circle: form.circle || null,
+    };
+
+    if (editingId) {
+      await supabase.from('guests').update(payload).eq('id', editingId);
+    } else {
+      await supabase.from('guests').insert(payload);
+    }
+    resetForm();
+    window.location.reload();
+  };
+
+  const handleEdit = (guest: Guest) => {
+    setForm({
+      name: guest.name,
+      pax: String(guest.pax),
+      status: guest.status,
+      category: guest.category || '',
+      circle: guest.circle || '',
+    });
+    setEditingId(guest.id);
+    setShowForm(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Hapus tamu ini?')) return;
+    await supabase.from('guests').delete().eq('id', id);
+    window.location.reload();
+  };
+
+  const filteredGuests = filter === 'all' ? guests : guests.filter((g) => g.status === filter);
+  const totalPax = guests.reduce((sum, g) => sum + g.pax, 0);
+  const attending = guests.filter((g) => g.status === 'attending');
+  const attendingPax = attending.reduce((sum, g) => sum + g.pax, 0);
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'attending':
+        return <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">Hadir</span>;
+      case 'not_attending':
+        return <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-600">Tidak Hadir</span>;
+      default:
+        return <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-500">Belum Respon</span>;
+    }
+  };
+
+  if (loading) return <div className="text-stone-400 text-sm">Memuat...</div>;
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-stone-800">Tamu Undangan</h1>
+          <p className="text-sm text-stone-400 mt-1">Kelola daftar tamu pernikahan</p>
+        </div>
+        <button
+          onClick={() => { resetForm(); setShowForm(true); }}
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
+        >
+          <Plus size={16} />
+          Tambah Tamu
+        </button>
+      </div>
+
+      {/* Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <p className="text-xs text-stone-400 uppercase tracking-wide">Total Tamu</p>
+          <p className="text-lg font-semibold text-stone-800 mt-1">{guests.length} orang / {totalPax} pax</p>
+        </div>
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <p className="text-xs text-stone-400 uppercase tracking-wide">Konfirmasi Hadir</p>
+          <p className="text-lg font-semibold text-emerald-700 mt-1">{attending.length} / {attendingPax} pax</p>
+        </div>
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
+          <p className="text-xs text-stone-400 uppercase tracking-wide">Belum Respon</p>
+          <p className="text-lg font-semibold text-stone-800 mt-1">{guests.filter((g) => g.status === 'no_response').length}</p>
+        </div>
+      </div>
+
+      {/* Filter */}
+      <div className="flex gap-2">
+        {['all', 'no_response', 'attending', 'not_attending'].map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              filter === f ? 'bg-stone-800 text-white' : 'bg-white border border-stone-200 text-stone-500 hover:bg-stone-50'
+            }`}
+          >
+            {f === 'all' ? 'Semua' : STATUS_OPTIONS.find((s) => s.value === f)?.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Form Modal */}
+      {showForm && (
+        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-stone-800">{editingId ? 'Edit Tamu' : 'Tambah Tamu'}</h2>
+              <button onClick={resetForm} className="p-1 rounded-md hover:bg-stone-100 text-stone-400">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">Nama</label>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">Jumlah Pax</label>
+                  <input
+                    type="number"
+                    value={form.pax}
+                    onChange={(e) => setForm({ ...form, pax: e.target.value })}
+                    required
+                    min="1"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">Status</label>
+                  <select
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                  >
+                    {STATUS_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">Kategori</label>
+                  <input
+                    type="text"
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    placeholder="Keluarga, Teman, dll"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">Circle</label>
+                  <input
+                    type="text"
+                    value={form.circle}
+                    onChange={(e) => setForm({ ...form, circle: e.target.value })}
+                    placeholder="SD, Kantor, dll"
+                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={resetForm} className="flex-1 py-2 rounded-lg border border-stone-200 text-sm text-stone-600 hover:bg-stone-50">
+                  Batal
+                </button>
+                <button type="submit" className="flex-1 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700">
+                  {editingId ? 'Simpan' : 'Tambah'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Guest list */}
+      <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-stone-100">
+                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Nama</th>
+                <th className="text-center px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Pax</th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Status</th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Kategori</th>
+                <th className="px-4 py-3 w-20"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredGuests.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-stone-400">Belum ada tamu.</td>
+                </tr>
+              ) : (
+                filteredGuests.map((guest) => (
+                  <tr key={guest.id} className="border-b border-stone-50 hover:bg-stone-50/50">
+                    <td className="px-4 py-3 text-stone-700 font-medium">{guest.name}</td>
+                    <td className="px-4 py-3 text-center text-stone-500">{guest.pax}</td>
+                    <td className="px-4 py-3">{getStatusBadge(guest.status)}</td>
+                    <td className="px-4 py-3 text-stone-500">{guest.category || '—'}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1 justify-end">
+                        <button onClick={() => handleEdit(guest)} className="p-1.5 rounded-md hover:bg-stone-100 text-stone-400 hover:text-stone-600">
+                          <Pencil size={14} />
+                        </button>
+                        <button onClick={() => handleDelete(guest.id)} className="p-1.5 rounded-md hover:bg-red-50 text-stone-400 hover:text-red-500">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
