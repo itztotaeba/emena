@@ -28,11 +28,27 @@ export async function getUserEmail(userId: string | null | undefined): Promise<s
   }
 }
 
+function parseServerDate(dateString: string): Date {
+  const trimmed = dateString.trim();
+
+  // Kolom audit di Supabase bertipe TIMESTAMP (tanpa timezone) dan diisi NOW()
+  // yang berjalan di UTC. String tanpa offset harus dianggap UTC, kalau tidak
+  // JavaScript akan memparse-nya sebagai waktu lokal (GMT+7) dan mundur 7 jam.
+  const hasTimezone = /(Z|[+-]\d{2}(:?\d{2})?)$/i.test(trimmed);
+  if (hasTimezone) return new Date(trimmed);
+
+  // Date-only (mis. "2026-12-15") tetap dianggap tanggal lokal.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return new Date(`${trimmed}T00:00:00`);
+
+  return new Date(`${trimmed.replace(' ', 'T')}Z`);
+}
+
 export function formatTimeAgo(dateString: string | null | undefined): string {
   if (!dateString) return '';
   
-  // Parse date dan pastikan dalam timezone lokal
-  const date = new Date(dateString);
+  // Parse date sebagai UTC bila perlu, lalu bandingkan dengan waktu lokal user
+  const date = parseServerDate(dateString);
+  if (Number.isNaN(date.getTime())) return '';
   const now = new Date();
   
   // Hitung selisih dalam milliseconds
