@@ -34,16 +34,21 @@ export default function Vendors() {
 
   const loadData = async () => {
     setLoading(true);
-    const { data: vendorsData } = await supabase.from('vendors').select('*').order('created_at', { ascending: false });
+    const { data: vendorsData, error: vendorsError } = await supabase.from('vendors').select('*').order('created_at', { ascending: false });
+    if (vendorsError) {
+      console.error('Error loading vendors:', vendorsError);
+      alert('Gagal memuat data vendor. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
+    }
     if (vendorsData) {
       setVendors(vendorsData);
       // Load photos for all vendors
       const vendorIds = vendorsData.map((v) => v.id);
       if (vendorIds.length > 0) {
-        const { data: photosData } = await supabase
+        const { data: photosData, error: photosError } = await supabase
           .from('vendor_photos')
           .select('*')
           .in('vendor_id', vendorIds);
+        if (photosError) console.error('Error loading vendor photos:', photosError);
         if (photosData) {
           const grouped: Record<string, string[]> = {};
           photosData.forEach((p) => {

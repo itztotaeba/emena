@@ -6,7 +6,9 @@ Aplikasi perencana pernikahan pribadi untuk 2 orang.
 
 ### 1. Supabase
 
-Buat project baru di [Supabase](https://supabase.com), lalu jalankan SQL berikut di SQL Editor:
+Buat project baru di [Supabase](https://supabase.com), lalu jalankan file `supabase-setup.sql` di SQL Editor.
+
+**ATAU** copy-paste SQL berikut di SQL Editor:
 
 ```sql
 -- Enable RLS
@@ -23,49 +25,50 @@ ALTER TABLE vendor_photos ENABLE ROW LEVEL SECURITY;
 -- Policies: hanya user yang terautentikasi yang bisa akses semua data
 -- (Karena hanya 2 user yang terdaftar, semua data bisa diakses keduanya)
 
-CREATE POLICY "Authenticated users can view wedding_settings" ON wedding_settings FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert wedding_settings" ON wedding_settings FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update wedding_settings" ON wedding_settings FOR UPDATE USING (auth.role() = 'authenticated');
+-- wedding_settings
+CREATE POLICY "Enable all access for authenticated users" ON wedding_settings
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view budget_items" ON budget_items FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert budget_items" ON budget_items FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update budget_items" ON budget_items FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete budget_items" ON budget_items FOR DELETE USING (auth.role() = 'authenticated');
+-- budget_items
+CREATE POLICY "Enable all access for authenticated users" ON budget_items
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view savings" ON savings FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert savings" ON savings FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update savings" ON savings FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete savings" ON savings FOR DELETE USING (auth.role() = 'authenticated');
+-- savings
+CREATE POLICY "Enable all access for authenticated users" ON savings
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view savings_target" ON savings_target FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert savings_target" ON savings_target FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update savings_target" ON savings_target FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete savings_target" ON savings_target FOR DELETE USING (auth.role() = 'authenticated');
+-- savings_target
+CREATE POLICY "Enable all access for authenticated users" ON savings_target
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view tasks" ON tasks FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert tasks" ON tasks FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update tasks" ON tasks FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete tasks" ON tasks FOR DELETE USING (auth.role() = 'authenticated');
+-- tasks
+CREATE POLICY "Enable all access for authenticated users" ON tasks
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view guests" ON guests FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert guests" ON guests FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update guests" ON guests FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete guests" ON guests FOR DELETE USING (auth.role() = 'authenticated');
+-- guests
+CREATE POLICY "Enable all access for authenticated users" ON guests
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view seserahan_items" ON seserahan_items FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert seserahan_items" ON seserahan_items FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update seserahan_items" ON seserahan_items FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete seserahan_items" ON seserahan_items FOR DELETE USING (auth.role() = 'authenticated');
+-- seserahan_items
+CREATE POLICY "Enable all access for authenticated users" ON seserahan_items
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view vendors" ON vendors FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert vendors" ON vendors FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update vendors" ON vendors FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete vendors" ON vendors FOR DELETE USING (auth.role() = 'authenticated');
+-- vendors
+CREATE POLICY "Enable all access for authenticated users" ON vendors
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 
-CREATE POLICY "Authenticated users can view vendor_photos" ON vendor_photos FOR SELECT USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can insert vendor_photos" ON vendor_photos FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can update vendor_photos" ON vendor_photos FOR UPDATE USING (auth.role() = 'authenticated');
-CREATE POLICY "Authenticated users can delete vendor_photos" ON vendor_photos FOR DELETE USING (auth.role() = 'authenticated');
+-- vendor_photos
+CREATE POLICY "Enable all access for authenticated users" ON vendor_photos
+  FOR ALL USING (auth.uid() IS NOT NULL)
+  WITH CHECK (auth.uid() IS NOT NULL);
 ```
 
 ### 2. Buat Tabel
@@ -173,3 +176,36 @@ npm run dev
 ### 6. Deploy
 
 Push ke GitHub dan deploy ke Vercel. Jangan lupa tambahkan environment variables di Vercel dashboard.
+
+## Troubleshooting
+
+### Error 403 Forbidden
+
+Jika muncul error 403 saat mengakses data, pastikan:
+
+1. **RLS sudah di-enable** untuk semua tabel
+2. **Policy sudah di-create** dengan benar menggunakan `auth.uid() IS NOT NULL`
+3. **User sudah login** dengan benar (cek di Supabase Dashboard > Authentication > Users)
+
+**Solusi cepat:**
+- Jalankan ulang file `supabase-setup.sql` di SQL Editor
+- Logout dan login kembali di aplikasi
+- Cek console browser untuk melihat error detail
+
+**Debug RLS:**
+```sql
+-- Cek apakah RLS sudah enabled
+SELECT tablename, rowsecurity 
+FROM pg_tables 
+WHERE schemaname = 'public';
+
+-- Cek policy yang sudah ada
+SELECT * FROM pg_policies WHERE schemaname = 'public';
+```
+
+### Error saat insert/update
+
+Jika tidak bisa menambah/edit data:
+- Pastikan user sudah login
+- Cek apakah policy `WITH CHECK` sudah ada untuk operasi INSERT/UPDATE
+- Jalankan ulang `supabase-setup.sql`

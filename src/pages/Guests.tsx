@@ -32,6 +32,10 @@ export default function Guests() {
   const loadGuests = async () => {
     setLoading(true);
     const { data, error } = await supabase.from('guests').select('*').order('created_at', { ascending: false });
+    if (error) {
+      console.error('Error loading guests:', error);
+      alert('Gagal memuat data tamu. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
+    }
     if (!error && data) setGuests(data);
     setLoading(false);
   };

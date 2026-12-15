@@ -25,6 +25,10 @@ export default function Seserahan() {
   const loadItems = async () => {
     setLoading(true);
     const { data, error } = await supabase.from('seserahan_items').select('*').order('created_at', { ascending: false });
+    if (error) {
+      console.error('Error loading seserahan items:', error);
+      alert('Gagal memuat data seserahan. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
+    }
     if (!error && data) setItems(data);
     setLoading(false);
   };

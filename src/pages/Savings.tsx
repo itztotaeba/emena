@@ -34,6 +34,8 @@ export default function Savings() {
       supabase.from('savings').select('*').order('date', { ascending: false }),
       supabase.from('savings_target').select('*').order('month', { ascending: false }),
     ]);
+    if (savingsRes.error) console.error('Error loading savings:', savingsRes.error);
+    if (targetsRes.error) console.error('Error loading savings targets:', targetsRes.error);
     if (savingsRes.data) setSavings(savingsRes.data);
     if (targetsRes.data) setTargets(targetsRes.data);
     setLoading(false);

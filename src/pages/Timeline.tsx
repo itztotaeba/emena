@@ -31,6 +31,10 @@ export default function Timeline() {
   const loadTasks = async () => {
     setLoading(true);
     const { data, error } = await supabase.from('tasks').select('*').order('due_date', { ascending: true });
+    if (error) {
+      console.error('Error loading tasks:', error);
+      alert('Gagal memuat data tugas. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
+    }
     if (!error && data) setTasks(data);
     setLoading(false);
   };

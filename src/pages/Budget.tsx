@@ -26,6 +26,10 @@ export default function Budget() {
   const loadItems = async () => {
     setLoading(true);
     const { data, error } = await supabase.from('budget_items').select('*').order('created_at', { ascending: false });
+    if (error) {
+      console.error('Error loading budget items:', error);
+      alert('Gagal memuat data anggaran. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
+    }
     if (!error && data) setItems(data);
     setLoading(false);
   };

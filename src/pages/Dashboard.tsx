@@ -47,6 +47,12 @@ export default function Dashboard() {
         supabase.from('wedding_settings').select('couple_name, wedding_date').limit(1).maybeSingle(),
       ]);
 
+      // Log errors untuk debugging
+      if (budgetRes.error) console.error('Budget error:', budgetRes.error);
+      if (savingsRes.error) console.error('Savings error:', savingsRes.error);
+      if (tasksRes.error) console.error('Tasks error:', tasksRes.error);
+      if (settingsRes.error) console.error('Settings error:', settingsRes.error);
+
       if (budgetRes.data) {
         const totalEstimated = budgetRes.data.reduce((sum, item) => sum + Number(item.estimated), 0);
         const totalActual = budgetRes.data.reduce((sum, item) => sum + Number(item.actual), 0);
