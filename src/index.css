@@ -1,33 +1,127 @@
 @import "tailwindcss";
 
+@theme {
+  /* Wedding Editorial Luxury Color Tokens */
+  --color-ivory: #FAF8F5;
+  --color-linen: #F4EFE8;
+  --color-champagne: #F7F1E5;
+  --color-champagne-border: #E8DEC8;
+  --color-gold: #A6824B;
+  --color-gold-deep: #866535;
+  --color-rose-blush: #FDF4F5;
+  --color-rose-soft: #F6E2E5;
+  --color-rose-accent: #9E525E;
+  --color-rose-deep: #7F3D48;
+  --color-sage-soft: #EEF5F1;
+  --color-sage-accent: #447262;
+  --color-espresso: #241F1C;
+  --color-taupe: #736A63;
+  --color-hairline: #EAE3DA;
+
+  /* Typography Tokens */
+  --font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Elevation & Radius */
+  --shadow-card: 0 1px 2px rgba(36, 31, 28, 0.04), 0 8px 24px -12px rgba(120, 98, 76, 0.12);
+  --shadow-card-hover: 0 4px 12px rgba(36, 31, 28, 0.06), 0 16px 32px -12px rgba(120, 98, 76, 0.16);
+}
+
 @layer base {
   html {
-    font-family: 'Source Sans 3', system-ui, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color: var(--color-espresso);
+    background-color: var(--color-ivory);
   }
 
   body {
-    background-color: #fafaf9;
-    color: #1c1917;
-    font-family: 'Source Sans 3', system-ui, sans-serif;
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    line-height: 1.55;
   }
 
   h1 {
-    font-family: 'Playfair Display', serif;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   h2, h3, h4, h5, h6 {
-    font-family: 'Lora', serif;
+    font-family: var(--font-sans);
     font-weight: 600;
   }
 
   pre, code {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
   }
 
   * {
     box-sizing: border-box;
+  }
+
+  button, a, input, select, textarea {
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-rose-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+.font-serif-accent {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.wedding-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-hairline);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+
+.wedding-card-interactive:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: #DDD2C4;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D8CFC4;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B9ADA0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

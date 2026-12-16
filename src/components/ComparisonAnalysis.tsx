@@ -9,14 +9,14 @@ interface ComparisonAnalysisProps {
 
 export default function ComparisonAnalysis({ vendors, onClose }: ComparisonAnalysisProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
-  
+
   const categories = ['Semua', ...Array.from(new Set(vendors.map(v => v.category)))];
-  
-  const filteredVendors = selectedCategory === 'Semua' 
-    ? vendors 
+
+  const filteredVendors = selectedCategory === 'Semua'
+    ? vendors
     : vendors.filter(v => v.category === selectedCategory);
 
-  const formatCurrency = (amount: number) => 
+  const formatCurrency = (amount: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
   const countCheckedItems = (checklist: Record<string, { checked: boolean }>) => {
@@ -26,20 +26,20 @@ export default function ComparisonAnalysis({ vendors, onClose }: ComparisonAnaly
   // Calculate score for each vendor
   const calculateScore = (vendor: Vendor) => {
     let score = 0;
-    
+
     // Checklist items (max 40 points)
     const checklistCount = countCheckedItems(vendor.checklist || {});
-    const customCount = (vendor.custom_checklist || []).filter(item => 
+    const customCount = (vendor.custom_checklist || []).filter(item =>
       vendor.checklist?.[item.id]?.checked
     ).length;
     const totalChecklist = checklistCount + customCount;
     score += Math.min(totalChecklist * 4, 40);
-    
+
     // Rating (max 25 points)
     if (vendor.rating) {
       score += vendor.rating * 5;
     }
-    
+
     // Price competitiveness (max 20 points) - lower is better
     if (filteredVendors.length > 1) {
       const prices = filteredVendors.map(v => Number(v.deal_price)).filter(p => p > 0);
@@ -47,19 +47,19 @@ export default function ComparisonAnalysis({ vendors, onClose }: ComparisonAnaly
         const minPrice = Math.min(...prices);
         const maxPrice = Math.max(...prices);
         const vendorPrice = Number(vendor.deal_price);
-        
+
         if (vendorPrice > 0 && maxPrice > minPrice) {
           const priceScore = ((maxPrice - vendorPrice) / (maxPrice - minPrice)) * 20;
           score += priceScore;
         }
       }
     }
-    
+
     // Contract status (max 15 points)
     if (vendor.contract_status === 'Lunas') score += 15;
     else if (vendor.contract_status === 'Sudah DP') score += 10;
     else score += 5;
-    
+
     return Math.round(score);
   };
 
