@@ -67,10 +67,19 @@ export default function Savings() {
 
   const handleAddTarget = async (e: FormEvent) => {
     e.preventDefault();
-    await supabase.from('savings_target').insert({
-      month: targetForm.month,
+    // savings_target.month is DATE in Postgres, while <input type="month"> yields YYYY-MM
+    const monthDate = /^\d{4}-\d{2}$/.test(targetForm.month)
+      ? `${targetForm.month}-01`
+      : targetForm.month;
+    const { error } = await supabase.from('savings_target').insert({
+      month: monthDate,
       target: Number(targetForm.target),
     });
+    if (error) {
+      console.error('Error adding savings target:', error);
+      alert(`Gagal menyimpan target tabungan: ${error.message}`);
+      return;
+    }
     setTargetForm({ month: '', target: '' });
     setShowTargetForm(false);
     window.location.reload();
