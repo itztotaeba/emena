@@ -6,8 +6,8 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
-        <div className="animate-pulse text-stone-400 text-sm">Memuat...</div>
+      <div className="min-h-screen flex items-center justify-center bg-neutral-100">
+        <div className="animate-pulse text-ink-muted text-sm">Memuat...</div>
       </div>
     );
   }

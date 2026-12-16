@@ -110,7 +110,7 @@ const formatCompactIDR = (amount: number) => {
 function CoupleHeading({ name }: { name: string | null }) {
   if (!name) {
     return (
-      <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#241F1C]">
+      <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-neutral-800">
         Dashboard Persiapan Pernikahan
       </h1>
     );
@@ -119,16 +119,16 @@ function CoupleHeading({ name }: { name: string | null }) {
   const parts = name.split('&');
   if (parts.length === 2) {
     return (
-      <h1 className="font-editorial text-2xl sm:text-3xl lg:text-[34px] font-semibold text-[#241F1C] leading-tight">
+      <h1 className="font-editorial text-2xl sm:text-3xl lg:text-[34px] font-semibold text-neutral-800 leading-tight">
         {parts[0].trim()}{' '}
-        <span className="font-serif-accent italic font-normal text-[#A6824B] px-0.5">&amp;</span>{' '}
+        <span className="font-serif-accent italic font-normal text-accent-ink px-0.5">&amp;</span>{' '}
         {parts[1].trim()}
       </h1>
     );
   }
 
   return (
-    <h1 className="font-editorial text-2xl sm:text-3xl lg:text-[34px] font-semibold text-[#241F1C] leading-tight">
+    <h1 className="font-editorial text-2xl sm:text-3xl lg:text-[34px] font-semibold text-neutral-800 leading-tight">
       {name}
     </h1>
   );
@@ -137,15 +137,15 @@ function CoupleHeading({ name }: { name: string | null }) {
 function DashboardSkeleton() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-pulse" aria-busy="true" aria-label="Memuat dashboard">
-      <div className="h-36 rounded-2xl bg-white/80 border border-[#EAE3DA]" />
+      <div className="h-36 rounded-2xl bg-neutral-100 border border-neutral-300" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-36 rounded-2xl bg-white/80 border border-[#EAE3DA]" />
+          <div key={n} className="h-36 rounded-2xl bg-neutral-100 border border-neutral-300" />
         ))}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 h-80 rounded-2xl bg-white/80 border border-[#EAE3DA]" />
-        <div className="lg:col-span-5 h-80 rounded-2xl bg-white/80 border border-[#EAE3DA]" />
+        <div className="lg:col-span-7 h-80 rounded-2xl bg-neutral-100 border border-neutral-300" />
+        <div className="lg:col-span-5 h-80 rounded-2xl bg-neutral-100 border border-neutral-300" />
       </div>
     </div>
   );
@@ -424,20 +424,20 @@ export default function Dashboard() {
 
     if (diff < 0) {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FDF4F5] text-[#9E525E] border border-[#F2D7DC]">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-danger-tint text-danger-ink border border-danger/35">
           Lewat • {dateLabel}
         </span>
       );
     }
     if (diff <= 7) {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F7F1E5] text-[#866535] border border-[#E8DEC8]">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-warning-tint text-warning-ink border border-warning/45">
           {diff === 0 ? 'Hari ini' : `${diff}h lagi`} • {dateLabel}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF8F5] text-[#736A63] border border-[#EAE3DA]">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-200 text-ink-muted border border-neutral-300">
         {dateLabel}
       </span>
     );
@@ -458,45 +458,45 @@ export default function Dashboard() {
 
   const budgetProgressColor =
     budgetMetrics.percentage > 100
-      ? 'bg-[#B94A58]'
+      ? 'bg-danger'
       : budgetMetrics.percentage > 85
-      ? 'bg-[#C48A3A]'
-      : 'bg-[#447262]';
+      ? 'bg-warning'
+      : 'bg-primary';
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-6">
       {/* Hero Editorial Banner */}
       <motion.section
         {...motionProps(0)}
-        className="relative overflow-hidden rounded-2xl border border-[#EAE3DA] bg-gradient-to-br from-white via-[#FCF9F4] to-[#FDF4F5] p-6 sm:p-7 shadow-[0_1px_2px_rgba(36,31,28,0.04),0_12px_32px_-16px_rgba(120,98,76,0.16)]"
+        className="relative overflow-hidden rounded-2xl border border-neutral-300 bg-gradient-to-br from-neutral-100 via-neutral-200/70 to-primary-tint/70 p-6 sm:p-7 shadow-[0_1px_2px_rgba(36,41,39,0.04),0_12px_32px_-16px_rgba(30,71,44,0.12)]"
       >
-        {/* Decorative subtle floral/ring watermark */}
+        {/* Decorative subtle botanical ring watermark */}
         <div
-          className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-[#E8DEC8]/60 opacity-70"
+          className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-neutral-300/80 opacity-80"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -right-4 -top-4 h-36 w-36 rounded-full border border-[#F2D7DC]/80 opacity-80"
+          className="pointer-events-none absolute -right-4 -top-4 h-36 w-36 rounded-full border border-accent/40 opacity-75"
           aria-hidden="true"
         />
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-[#E8DEC8] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#866535]">
-              <Heart size={11} className="text-[#9E525E] fill-[#9E525E]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-300 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-dark">
+              <Heart size={11} className="text-primary fill-primary" aria-hidden="true" />
               <span>Atelier Rencana Pernikahan</span>
             </div>
 
             <CoupleHeading name={settings.couple_name} />
 
-            <p className="text-sm text-[#736A63] flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-sm text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="inline-flex items-center gap-1.5">
-                <Calendar size={14} className="text-[#A6824B]" aria-hidden="true" />
+                <Calendar size={14} className="text-accent-ink" aria-hidden="true" />
                 {countdown ? countdown.formattedDate : 'Tanggal pernikahan belum diatur'}
               </span>
               {settings.couple_name && (
                 <>
-                  <span className="text-[#D5CBC0]" aria-hidden="true">•</span>
+                  <span className="text-neutral-300" aria-hidden="true">•</span>
                   <span>
                     {taskMetrics.done} dari {taskMetrics.total} tugas selesai
                   </span>
@@ -507,50 +507,50 @@ export default function Dashboard() {
 
           <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-3 shrink-0">
             {/* Countdown Card */}
-            <div className="flex-1 sm:flex-initial min-w-[190px] rounded-xl bg-white/90 backdrop-blur-xs border border-[#E8DEC8] px-4 py-3 flex items-center justify-between gap-4">
+            <div className="flex-1 sm:flex-initial min-w-[190px] rounded-xl bg-neutral-100/95 backdrop-blur-xs border border-neutral-300 px-4 py-3 flex items-center justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8C8178]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
                   Menuju Hari H
                 </p>
                 {countdown === null ? (
                   <button
                     type="button"
                     onClick={() => setShowSettings(true)}
-                    className="mt-0.5 text-sm font-semibold text-[#9E525E] hover:underline"
+                    className="mt-0.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline"
                   >
                     Atur tanggal →
                   </button>
                 ) : countdown.days > 0 ? (
                   <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span className="font-editorial text-3xl font-semibold text-[#241F1C] tabular-nums">
+                    <span className="font-editorial text-3xl font-semibold text-neutral-800 tabular-nums">
                       {countdown.days}
                     </span>
-                    <span className="text-xs font-medium text-[#736A63]">hari lagi</span>
+                    <span className="text-xs font-medium text-ink-muted">hari lagi</span>
                   </div>
                 ) : countdown.days === 0 ? (
-                  <p className="font-editorial text-lg font-semibold text-[#9E525E] mt-0.5">
+                  <p className="font-editorial text-lg font-semibold text-primary mt-0.5">
                     Hari Bahagia Tiba!
                   </p>
                 ) : (
                   <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span className="font-editorial text-2xl font-semibold text-[#447262] tabular-nums">
+                    <span className="font-editorial text-2xl font-semibold text-primary-dark tabular-nums">
                       +{Math.abs(countdown.days)}
                     </span>
-                    <span className="text-xs font-medium text-[#736A63]">hari berlalu</span>
+                    <span className="text-xs font-medium text-ink-muted">hari berlalu</span>
                   </div>
                 )}
               </div>
-              <div className="h-10 w-10 rounded-xl bg-[#FDF4F5] border border-[#F2D7DC] flex items-center justify-center text-[#9E525E] shrink-0">
-                <Sparkles size={18} strokeWidth={1.8} aria-hidden="true" />
+              <div className="h-10 w-10 rounded-xl bg-accent-tint border border-accent-border flex items-center justify-center text-accent-ink shrink-0">
+                <Sparkles size={18} strokeWidth={1.8} className="text-accent" aria-hidden="true" />
               </div>
             </div>
 
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-[#EAE3DA] text-sm font-medium text-[#241F1C] hover:bg-[#F7F3EE] hover:border-[#DDD2C4] transition-colors shadow-2xs"
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-neutral-100 border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 hover:border-primary/40 transition-colors shadow-2xs"
             >
-              <Settings size={16} strokeWidth={1.8} className="text-[#736A63]" aria-hidden="true" />
+              <Settings size={16} strokeWidth={1.8} className="text-ink-muted" aria-hidden="true" />
               <span>Pengaturan</span>
             </button>
           </div>
@@ -566,14 +566,14 @@ export default function Dashboard() {
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#FDF4F5] border border-[#F2D7DC] flex items-center justify-center text-[#9E525E]">
+              <div className="h-9 w-9 rounded-xl bg-primary-tint border border-primary-border flex items-center justify-center text-primary">
                 <Wallet size={17} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[#8C8178]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
                   Total Anggaran
                 </p>
-                <p className="text-xs text-[#736A63]">
+                <p className="text-xs text-ink-muted">
                   Terpakai {budgetMetrics.percentage}%
                 </p>
               </div>
@@ -581,25 +581,25 @@ export default function Dashboard() {
             <Link
               to="/budget"
               aria-label="Buka halaman anggaran"
-              className="p-1.5 rounded-lg text-[#8C8178] hover:bg-[#F7F3EE] hover:text-[#241F1C] transition-colors"
+              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
             >
               <ArrowUpRight size={15} />
             </Link>
           </div>
 
           <div>
-            <p className="text-xl sm:text-[22px] font-bold text-[#241F1C] tabular-nums tracking-tight">
+            <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
               {formatCurrency(budgetMetrics.totalEstimated)}
             </p>
-            <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#F1ECE4] overflow-hidden">
+            <div className="mt-2.5 h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${budgetProgressColor}`}
                 style={{ width: `${Math.min(100, budgetMetrics.percentage)}%` }}
               />
             </div>
-            <p className="text-xs text-[#736A63] mt-2 flex items-center justify-between tabular-nums">
+            <p className="text-xs text-ink-muted mt-2 flex items-center justify-between tabular-nums">
               <span>Sisa anggaran</span>
-              <span className={`font-semibold ${budgetMetrics.remaining < 0 ? 'text-[#B94A58]' : 'text-[#447262]'}`}>
+              <span className={`font-semibold ${budgetMetrics.remaining < 0 ? 'text-danger-ink' : 'text-primary-dark'}`}>
                 {formatCurrency(budgetMetrics.remaining)}
               </span>
             </p>
@@ -613,14 +613,14 @@ export default function Dashboard() {
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#EEF5F1] border border-[#D4E6DC] flex items-center justify-center text-[#447262]">
+              <div className="h-9 w-9 rounded-xl bg-success-tint border border-success/30 flex items-center justify-center text-primary">
                 <PiggyBank size={17} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[#8C8178]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
                   Tabungan Terkumpul
                 </p>
-                <p className="text-xs text-[#736A63]">
+                <p className="text-xs text-ink-muted">
                   {savingsItems.length} transaksi masuk
                 </p>
               </div>
@@ -628,25 +628,25 @@ export default function Dashboard() {
             <Link
               to="/savings"
               aria-label="Buka halaman tabungan"
-              className="p-1.5 rounded-lg text-[#8C8178] hover:bg-[#F7F3EE] hover:text-[#241F1C] transition-colors"
+              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
             >
               <ArrowUpRight size={15} />
             </Link>
           </div>
 
           <div>
-            <p className="text-xl sm:text-[22px] font-bold text-[#241F1C] tabular-nums tracking-tight">
+            <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
               {formatCurrency(savingsMetrics.totalSaved)}
             </p>
-            <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#F1ECE4] overflow-hidden">
+            <div className="mt-2.5 h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#447262] transition-all duration-500"
+                className="h-full rounded-full bg-success transition-all duration-500"
                 style={{ width: `${savingsMetrics.coverageVsBudget}%` }}
               />
             </div>
-            <p className="text-xs text-[#736A63] mt-2 flex items-center justify-between tabular-nums">
+            <p className="text-xs text-ink-muted mt-2 flex items-center justify-between tabular-nums">
               <span>Tutup anggaran</span>
-              <span className="font-semibold text-[#447262]">
+              <span className="font-semibold text-primary-dark">
                 {savingsMetrics.coverageVsBudget}%
               </span>
             </p>
@@ -660,14 +660,14 @@ export default function Dashboard() {
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#F7F1E5] border border-[#E8DEC8] flex items-center justify-center text-[#866535]">
+              <div className="h-9 w-9 rounded-xl bg-secondary-tint border border-secondary-border flex items-center justify-center text-secondary">
                 <Users size={17} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[#8C8178]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
                   Konfirmasi Tamu
                 </p>
-                <p className="text-xs text-[#736A63]">
+                <p className="text-xs text-ink-muted">
                   {guestMetrics.totalInvited} undangan ({guestMetrics.totalPax} pax)
                 </p>
               </div>
@@ -675,7 +675,7 @@ export default function Dashboard() {
             <Link
               to="/guests"
               aria-label="Buka halaman tamu"
-              className="p-1.5 rounded-lg text-[#8C8178] hover:bg-[#F7F3EE] hover:text-[#241F1C] transition-colors"
+              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
             >
               <ArrowUpRight size={15} />
             </Link>
@@ -683,16 +683,16 @@ export default function Dashboard() {
 
           <div>
             <div className="flex items-baseline gap-2">
-              <p className="text-xl sm:text-[22px] font-bold text-[#241F1C] tabular-nums tracking-tight">
+              <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
                 {guestMetrics.attendingPax} pax
               </p>
-              <span className="text-xs font-medium text-[#447262]">terkonfirmasi hadir</span>
+              <span className="text-xs font-medium text-primary-dark">terkonfirmasi hadir</span>
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#EEF5F1] text-[#447262]">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-success-tint text-success-ink">
                 Hadir: {guestMetrics.attendingCount}
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF8F5] text-[#736A63] border border-[#EAE3DA]">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-200 text-ink-muted border border-neutral-300">
                 Menunggu: {guestMetrics.pendingCount}
               </span>
             </div>
@@ -706,14 +706,14 @@ export default function Dashboard() {
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#FDF4F5] border border-[#F2D7DC] flex items-center justify-center text-[#9E525E]">
+              <div className="h-9 w-9 rounded-xl bg-accent-tint border border-accent-border flex items-center justify-center text-accent-ink">
                 <Store size={17} strokeWidth={1.8} aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[#8C8178]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
                   Vendor &amp; Seserahan
                 </p>
-                <p className="text-xs text-[#736A63]">
+                <p className="text-xs text-ink-muted">
                   {vendorMetrics.total} vendor terdaftar
                 </p>
               </div>
@@ -721,7 +721,7 @@ export default function Dashboard() {
             <Link
               to="/vendors"
               aria-label="Buka halaman vendor"
-              className="p-1.5 rounded-lg text-[#8C8178] hover:bg-[#F7F3EE] hover:text-[#241F1C] transition-colors"
+              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
             >
               <ArrowUpRight size={15} />
             </Link>
@@ -729,17 +729,17 @@ export default function Dashboard() {
 
           <div>
             <div className="flex items-baseline gap-2">
-              <p className="text-xl sm:text-[22px] font-bold text-[#241F1C] tabular-nums tracking-tight">
+              <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
                 {vendorMetrics.paidFull + vendorMetrics.paidDp}/{vendorMetrics.total}
               </p>
-              <span className="text-xs text-[#736A63]">vendor sudah DP/Lunas</span>
+              <span className="text-xs text-ink-muted">vendor sudah DP/Lunas</span>
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-xs pt-2 border-t border-[#F1ECE4]">
-              <span className="text-[#736A63] inline-flex items-center gap-1.5">
-                <Gift size={13} className="text-[#A6824B]" aria-hidden="true" />
+            <div className="mt-2.5 flex items-center justify-between text-xs pt-2 border-t border-neutral-300/70">
+              <span className="text-ink-muted inline-flex items-center gap-1.5">
+                <Gift size={13} className="text-accent-ink" aria-hidden="true" />
                 Seserahan dibeli
               </span>
-              <span className="font-semibold text-[#241F1C] tabular-nums">
+              <span className="font-semibold text-neutral-800 tabular-nums">
                 {seserahanMetrics.bought}/{seserahanMetrics.total}
               </span>
             </div>
@@ -756,36 +756,36 @@ export default function Dashboard() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-base font-semibold text-[#241F1C] flex items-center gap-2">
-                <TrendingUp size={17} className="text-[#9E525E]" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-neutral-800 flex items-center gap-2">
+                <TrendingUp size={17} className="text-primary" aria-hidden="true" />
                 Estimasi vs Realisasi Anggaran
               </h2>
-              <p className="text-xs text-[#736A63] mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 Perbandingan alokasi biaya per kategori utama
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-[#736A63]">
+            <div className="flex items-center gap-4 text-xs text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-xs bg-[#DFD2C0]" aria-hidden="true" />
+                <span className="h-2.5 w-2.5 rounded-xs bg-secondary" aria-hidden="true" />
                 Estimasi
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-xs bg-[#9E525E]" aria-hidden="true" />
+                <span className="h-2.5 w-2.5 rounded-xs bg-primary" aria-hidden="true" />
                 Realisasi
               </span>
             </div>
           </div>
 
           {budgetMetrics.byCategory.length === 0 ? (
-            <div className="flex-1 min-h-[240px] rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD2C4] flex flex-col items-center justify-center text-center p-6">
-              <Wallet size={24} className="text-[#A6824B] mb-2" aria-hidden="true" />
-              <p className="text-sm font-medium text-[#241F1C]">Belum ada pos anggaran</p>
-              <p className="text-xs text-[#736A63] mt-1 max-w-xs">
+            <div className="flex-1 min-h-[240px] rounded-xl bg-neutral-200 border border-dashed border-neutral-300 flex flex-col items-center justify-center text-center p-6">
+              <Wallet size={24} className="text-primary mb-2" aria-hidden="true" />
+              <p className="text-sm font-medium text-neutral-800">Belum ada pos anggaran</p>
+              <p className="text-xs text-ink-muted mt-1 max-w-xs">
                 Tambahkan item anggaran untuk melihat grafik perbandingan estimasi dan realisasi biaya.
               </p>
               <Link
                 to="/budget"
-                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#9E525E] text-white text-xs font-medium hover:bg-[#7F3D48] transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors"
               >
                 Kelola Anggaran
               </Link>
@@ -798,35 +798,35 @@ export default function Dashboard() {
                   margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
                   barGap={6}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F0EAE1" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#DCE4E0" vertical={false} />
                   <XAxis
                     dataKey="category"
-                    tick={{ fill: '#736A63', fontSize: 11 }}
-                    axisLine={{ stroke: '#EAE3DA' }}
+                    tick={{ fill: '#4F5955', fontSize: 11 }}
+                    axisLine={{ stroke: '#DCE4E0' }}
                     tickLine={false}
                     interval={0}
                   />
                   <YAxis
                     tickFormatter={(v) => formatCompactIDR(Number(v))}
-                    tick={{ fill: '#8C8178', fontSize: 11 }}
+                    tick={{ fill: '#5F6A65', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     width={64}
                   />
                   <Tooltip
-                    cursor={{ fill: '#FAF8F5' }}
+                    cursor={{ fill: '#F5F7F6' }}
                     content={({ active, payload, label }) => {
                       if (!active || !payload?.length) return null;
                       return (
-                        <div className="rounded-xl bg-white border border-[#EAE3DA] px-3.5 py-2.5 shadow-lg text-xs">
-                          <p className="font-semibold text-[#241F1C] mb-1.5">{label}</p>
+                        <div className="rounded-xl bg-white border border-[#DCE4E0] px-3.5 py-2.5 shadow-lg text-xs">
+                          <p className="font-semibold text-[#242927] mb-1.5">{label}</p>
                           {payload.map((entry) => (
                             <div
                               key={String(entry.dataKey)}
                               className="flex items-center justify-between gap-4 py-0.5 tabular-nums"
                             >
-                              <span className="text-[#736A63] capitalize">{entry.name}</span>
-                              <span className="font-semibold text-[#241F1C]">
+                              <span className="text-[#4F5955] capitalize">{entry.name}</span>
+                              <span className="font-semibold text-[#242927]">
                                 {formatCurrency(Number(entry.value || 0))}
                               </span>
                             </div>
@@ -838,14 +838,14 @@ export default function Dashboard() {
                   <Bar
                     dataKey="estimasi"
                     name="Estimasi"
-                    fill="#DFD2C0"
+                    fill="#435C8A"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                   />
                   <Bar
                     dataKey="realisasi"
                     name="Realisasi"
-                    fill="#9E525E"
+                    fill="#2F6A43"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                   />
@@ -862,14 +862,14 @@ export default function Dashboard() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-[#241F1C]">Progres Keseluruhan</h2>
-              <p className="text-xs text-[#736A63] mt-0.5">
+              <h2 className="text-base font-semibold text-neutral-800">Progres Keseluruhan</h2>
+              <p className="text-xs text-ink-muted mt-0.5">
                 Gabungan kesiapan tugas, vendor, seserahan &amp; RSVP
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-5 bg-[#FAF8F5] rounded-xl border border-[#EAE3DA] p-4">
+          <div className="flex items-center gap-5 bg-neutral-200 rounded-xl border border-neutral-300 p-4">
             <div className="relative h-24 w-24 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -884,30 +884,30 @@ export default function Dashboard() {
                     endAngle={-270}
                     stroke="none"
                   >
-                    <Cell fill="#9E525E" />
-                    <Cell fill="#EAE3DA" />
+                    <Cell fill="#2F6A43" />
+                    <Cell fill="#DCE4E0" />
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="font-editorial text-xl font-semibold text-[#241F1C] tabular-nums leading-none">
+                <span className="font-editorial text-xl font-semibold text-neutral-800 tabular-nums leading-none">
                   {readiness.score}%
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-[#8C8178] mt-0.5">
+                <span className="text-[10px] uppercase tracking-wider text-ink-subtle mt-0.5">
                   Siap
                 </span>
               </div>
             </div>
 
             <div className="space-y-1.5 min-w-0">
-              <p className="text-sm font-semibold text-[#241F1C]">
+              <p className="text-sm font-semibold text-neutral-800">
                 {readiness.score >= 80
                   ? 'Hampir siap menuju pelaminan!'
                   : readiness.score >= 45
                   ? 'Persiapan berjalan di jalur yang tepat'
                   : 'Langkah awal yang indah bersama'}
               </p>
-              <p className="text-xs text-[#736A63] leading-relaxed">
+              <p className="text-xs text-ink-muted leading-relaxed">
                 Pantau setiap modul persiapan di bawah untuk menuntaskan detail hari H.
               </p>
             </div>
@@ -920,42 +920,42 @@ export default function Dashboard() {
                 label: 'Checklist & Timeline',
                 stat: `${taskMetrics.done}/${taskMetrics.total} selesai`,
                 pct: taskMetrics.completionRate,
-                color: 'bg-[#447262]',
+                color: 'bg-primary',
               },
               {
                 to: '/vendors',
                 label: 'Kontrak Vendor',
                 stat: `${vendorMetrics.paidFull + vendorMetrics.paidDp}/${vendorMetrics.total} DP/Lunas`,
                 pct: vendorMetrics.securedRate,
-                color: 'bg-[#9E525E]',
+                color: 'bg-secondary',
               },
               {
                 to: '/seserahan',
                 label: 'Perlengkapan Seserahan',
                 stat: `${seserahanMetrics.bought}/${seserahanMetrics.total} terbeli`,
                 pct: seserahanMetrics.boughtRate,
-                color: 'bg-[#A6824B]',
+                color: 'bg-accent',
               },
               {
                 to: '/guests',
                 label: 'Respon Undangan Tamu',
                 stat: `${guestMetrics.responseRate}% terkonfirmasi`,
                 pct: guestMetrics.responseRate,
-                color: 'bg-[#7F675B]',
+                color: 'bg-primary-light',
               },
             ].map((row) => (
               <Link
                 key={row.to}
                 to={row.to}
-                className="group block rounded-xl p-2.5 -mx-2.5 hover:bg-[#FAF8F5] transition-colors"
+                className="group block rounded-xl p-2.5 -mx-2.5 hover:bg-neutral-200 transition-colors"
               >
                 <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-medium text-[#241F1C] group-hover:text-[#7F3D48] transition-colors">
+                  <span className="font-medium text-neutral-800 group-hover:text-primary-dark transition-colors">
                     {row.label}
                   </span>
-                  <span className="text-[#736A63] tabular-nums">{row.stat}</span>
+                  <span className="text-ink-muted tabular-nums">{row.stat}</span>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-[#F1ECE4] overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${row.color}`}
                     style={{ width: `${row.pct}%` }}
@@ -976,21 +976,21 @@ export default function Dashboard() {
         >
           <div className="flex items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-[#FAF8F5] border border-[#EAE3DA] flex items-center justify-center text-[#9E525E]">
+              <div className="h-8 w-8 rounded-lg bg-primary-tint border border-primary-border flex items-center justify-center text-primary">
                 <ListChecks size={16} strokeWidth={1.9} aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-[#241F1C]">
+                <h2 className="text-base font-semibold text-neutral-800">
                   Tugas Prioritas &amp; Berjalan
                 </h2>
-                <p className="text-xs text-[#736A63]">
+                <p className="text-xs text-ink-muted">
                   {taskMetrics.inProgress} sedang dikerjakan • {taskMetrics.todo} menunggu
                 </p>
               </div>
             </div>
             <Link
               to="/timeline"
-              className="text-xs font-semibold text-[#9E525E] hover:text-[#7F3D48] inline-flex items-center gap-1"
+              className="text-xs font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1"
             >
               Semua tugas
               <ArrowUpRight size={14} />
@@ -998,10 +998,10 @@ export default function Dashboard() {
           </div>
 
           {taskMetrics.priorityList.length === 0 ? (
-            <div className="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD2C4] p-8 text-center">
-              <CheckCircle2 size={24} className="mx-auto text-[#447262] mb-2" aria-hidden="true" />
-              <p className="text-sm font-medium text-[#241F1C]">Semua tugas sudah tuntas!</p>
-              <p className="text-xs text-[#736A63] mt-1">
+            <div className="rounded-xl bg-neutral-200 border border-dashed border-neutral-300 p-8 text-center">
+              <CheckCircle2 size={24} className="mx-auto text-success mb-2" aria-hidden="true" />
+              <p className="text-sm font-medium text-neutral-800">Semua tugas sudah tuntas!</p>
+              <p className="text-xs text-ink-muted mt-1">
                 Tambahkan milestone baru di Timeline jika masih ada hal yang perlu dipersiapkan.
               </p>
             </div>
@@ -1012,7 +1012,7 @@ export default function Dashboard() {
                 return (
                   <li
                     key={task.id}
-                    className="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-[#FAF8F5] border border-[#EFE9E0] hover:border-[#DDD2C4] transition-colors"
+                    className="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-neutral-200/70 border border-neutral-300/70 hover:border-primary/40 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <button
@@ -1020,17 +1020,17 @@ export default function Dashboard() {
                         disabled={isUpdating}
                         onClick={() => handleToggleTaskDone(task)}
                         aria-label={`Tandai tugas "${task.title}" selesai`}
-                        className="shrink-0 text-[#8C8178] hover:text-[#447262] transition-colors disabled:opacity-50"
+                        className="shrink-0 text-ink-subtle hover:text-primary transition-colors disabled:opacity-50"
                       >
                         {task.status === 'in_progress' ? (
-                          <Clock size={17} className="text-[#A6824B]" />
+                          <Clock size={17} className="text-accent-ink" />
                         ) : (
                           <Circle size={17} />
                         )}
                       </button>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#241F1C] truncate">{task.title}</p>
-                        <p className="text-[11px] text-[#8C8178]">
+                        <p className="text-sm font-medium text-neutral-800 truncate">{task.title}</p>
+                        <p className="text-[11px] text-ink-subtle">
                           {task.status === 'in_progress' ? 'Sedang dikerjakan' : 'Belum dimulai'}
                         </p>
                       </div>
@@ -1051,10 +1051,10 @@ export default function Dashboard() {
           {/* Vendor Commitment Summary */}
           <div className="wedding-card rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#241F1C]">Ringkasan Komitmen Vendor</h2>
+              <h2 className="text-base font-semibold text-neutral-800">Ringkasan Komitmen Vendor</h2>
               <Link
                 to="/vendors"
-                className="text-xs font-semibold text-[#9E525E] hover:text-[#7F3D48] inline-flex items-center gap-1"
+                className="text-xs font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1"
               >
                 Detail
                 <ArrowUpRight size={14} />
@@ -1062,30 +1062,30 @@ export default function Dashboard() {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-[#FAF8F5] border border-[#EAE3DA] p-3.5">
-                <p className="text-[11px] font-medium text-[#8C8178]">Total Nilai Deal</p>
-                <p className="text-sm sm:text-base font-bold text-[#241F1C] tabular-nums mt-1">
+              <div className="rounded-xl bg-neutral-200 border border-neutral-300 p-3.5">
+                <p className="text-[11px] font-medium text-ink-subtle">Total Nilai Deal</p>
+                <p className="text-sm sm:text-base font-bold text-neutral-800 tabular-nums mt-1">
                   {formatCurrency(vendorMetrics.totalDeal)}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#EEF5F1]/70 border border-[#D4E6DC] p-3.5">
-                <p className="text-[11px] font-medium text-[#447262]">Total DP Terbayar</p>
-                <p className="text-sm sm:text-base font-bold text-[#241F1C] tabular-nums mt-1">
+              <div className="rounded-xl bg-success-tint border border-success/30 p-3.5">
+                <p className="text-[11px] font-medium text-primary-dark">Total DP Terbayar</p>
+                <p className="text-sm sm:text-base font-bold text-neutral-800 tabular-nums mt-1">
                   {formatCurrency(vendorMetrics.totalDp)}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#EEF5F1] text-[#447262]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#447262]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-success-tint text-success-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                 Lunas: {vendorMetrics.paidFull}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F7F1E5] text-[#866535]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#A6824B]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-tint text-warning-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />
                 Sudah DP: {vendorMetrics.paidDp}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#FAF8F5] text-[#736A63] border border-[#EAE3DA]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-200 text-ink-muted border border-neutral-300">
                 Belum Kontrak: {vendorMetrics.uncontracted}
               </span>
             </div>
@@ -1093,7 +1093,7 @@ export default function Dashboard() {
 
           {/* Quick Actions */}
           <div className="wedding-card rounded-2xl p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-[#241F1C] mb-3">Aksi Cepat</h2>
+            <h2 className="text-sm font-semibold text-neutral-800 mb-3">Aksi Cepat</h2>
             <div className="grid grid-cols-2 gap-2.5">
               {[
                 { to: '/budget', label: 'Catat Anggaran', icon: Wallet },
@@ -1104,9 +1104,9 @@ export default function Dashboard() {
                 <Link
                   key={action.to}
                   to={action.to}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#EAE3DA] text-xs font-medium text-[#241F1C] hover:bg-[#FDF4F5] hover:border-[#F2D7DC] hover:text-[#7F3D48] transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-neutral-200/70 border border-neutral-300 text-xs font-medium text-neutral-800 hover:bg-primary-tint hover:border-primary-border hover:text-primary-dark transition-colors"
                 >
-                  <action.icon size={15} className="text-[#9E525E] shrink-0" aria-hidden="true" />
+                  <action.icon size={15} className="text-primary shrink-0" aria-hidden="true" />
                   <span className="truncate">{action.label}</span>
                 </Link>
               ))}
@@ -1118,22 +1118,22 @@ export default function Dashboard() {
       {/* Settings Modal */}
       {showSettings && (
         <div
-          className="fixed inset-0 bg-[#241F1C]/40 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wedding-settings-title"
           onClick={() => setShowSettings(false)}
         >
           <div
-            className="bg-white rounded-2xl border border-[#EAE3DA] shadow-2xl w-full max-w-md p-6 space-y-5"
+            className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div>
-                <h2 id="wedding-settings-title" className="font-editorial text-xl font-semibold text-[#241F1C]">
+                <h2 id="wedding-settings-title" className="font-editorial text-xl font-semibold text-neutral-800">
                   Pengaturan Pernikahan
                 </h2>
-                <p className="text-xs text-[#736A63] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Personalisasi nama pasangan dan tanggal hari H
                 </p>
               </div>
@@ -1141,7 +1141,7 @@ export default function Dashboard() {
                 type="button"
                 onClick={() => setShowSettings(false)}
                 aria-label="Tutup modal pengaturan"
-                className="p-1.5 rounded-lg hover:bg-[#FAF8F5] text-[#8C8178] hover:text-[#241F1C] transition-colors"
+                className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors"
               >
                 <X size={18} />
               </button>
@@ -1149,7 +1149,7 @@ export default function Dashboard() {
 
             <form onSubmit={handleSaveSettings} className="space-y-4">
               <div>
-                <label htmlFor="couple_name" className="block text-sm font-medium text-[#241F1C] mb-1.5">
+                <label htmlFor="couple_name" className="block text-sm font-medium text-neutral-800 mb-1.5">
                   Nama Pasangan
                 </label>
                 <input
@@ -1158,12 +1158,12 @@ export default function Dashboard() {
                   value={settingsForm.couple_name}
                   onChange={(e) => setSettingsForm({ ...settingsForm, couple_name: e.target.value })}
                   placeholder="Contoh: Raka & Nadya"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD2C4] bg-[#FCFBF9] text-sm text-[#241F1C] placeholder-[#A89E94] focus:outline-none focus:ring-2 focus:ring-[#9E525E]/30 focus:border-[#9E525E] transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/50 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition"
                 />
               </div>
 
               <div>
-                <label htmlFor="wedding_date" className="block text-sm font-medium text-[#241F1C] mb-1.5">
+                <label htmlFor="wedding_date" className="block text-sm font-medium text-neutral-800 mb-1.5">
                   Tanggal Pernikahan
                 </label>
                 <input
@@ -1171,7 +1171,7 @@ export default function Dashboard() {
                   type="date"
                   value={settingsForm.wedding_date}
                   onChange={(e) => setSettingsForm({ ...settingsForm, wedding_date: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD2C4] bg-[#FCFBF9] text-sm text-[#241F1C] focus:outline-none focus:ring-2 focus:ring-[#9E525E]/30 focus:border-[#9E525E] transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/50 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition"
                 />
               </div>
 
@@ -1179,14 +1179,14 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setShowSettings(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-[#EAE3DA] text-sm font-medium text-[#574F49] hover:bg-[#FAF8F5] transition-colors"
+                  className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="flex-1 py-2.5 rounded-xl bg-[#9E525E] text-white text-sm font-medium hover:bg-[#7F3D48] transition-colors disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors disabled:opacity-60"
                 >
                   {savingSettings ? 'Menyimpan...' : 'Simpan'}
                 </button>

@@ -16,8 +16,8 @@ export default function AuditBadge({ updatedBy, updatedAt, createdAt }: AuditBad
   const isUpdate = !!updatedAt;
 
   return (
-    <div className="flex items-center gap-1.5 text-xs text-stone-400">
-      <User size={12} />
+    <div className="flex items-center gap-1.5 text-xs text-ink-subtle">
+      <User size={12} aria-hidden="true" />
       <span>
         {isUpdate ? 'Diedit' : 'Dibuat'}
         {updatedBy && ` oleh ${updatedBy}`}

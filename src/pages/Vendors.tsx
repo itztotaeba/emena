@@ -341,16 +341,16 @@ export default function Vendors() {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'Lunas': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      case 'Sudah DP': return 'bg-amber-50 text-amber-700 border-amber-200';
-      default: return 'bg-red-50 text-red-700 border-red-200';
+      case 'Lunas': return 'bg-success-tint text-success-ink border-success/40';
+      case 'Sudah DP': return 'bg-warning-tint text-warning-ink border-warning/50';
+      default: return 'bg-danger-tint text-danger-ink border-danger/40';
     }
   };
 
   const typeBadge = (type: string) => {
     return type === 'All-in'
-      ? 'bg-purple-50 text-purple-700 border-purple-200'
-      : 'bg-blue-50 text-blue-700 border-blue-200';
+      ? 'bg-accent-tint text-accent-ink border-accent-border'
+      : 'bg-secondary-tint text-secondary border-secondary-border';
   };
 
   const countCheckedItems = (checklist: Record<string, { checked: boolean }>) => {
@@ -359,30 +359,30 @@ export default function Vendors() {
 
   const detailVendor = vendors.find(v => v.id === detailVendorId) || null;
 
-  if (loading) return <div className="text-stone-400 text-sm">Memuat...</div>;
+  if (loading) return <div className="text-ink-muted text-sm">Memuat...</div>;
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-stone-800">Manajemen Vendor</h1>
-          <p className="text-sm text-stone-400 mt-1">Kelola vendor pernikahan Anda</p>
+          <h1 className="text-2xl font-semibold text-neutral-800">Manajemen Vendor</h1>
+          <p className="text-sm text-ink-muted mt-1">Kelola vendor pernikahan Anda</p>
         </div>
         {!showForm && (
           <div className="flex gap-2">
             {vendors.length > 1 && (
               <button
                 onClick={() => setShowComparison(true)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-stone-200 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 bg-neutral-100 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors"
               >
-                <TrendingUp size={16} />
+                <TrendingUp size={16} className="text-secondary" />
                 Analisis
               </button>
             )}
             <button
               onClick={() => { resetForm(); setShowForm(true); }}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors shadow-xs"
             >
               <Plus size={16} />
               Tambah Vendor
@@ -393,40 +393,40 @@ export default function Vendors() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
+        <div className="wedding-card rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center">
-              <Building2 size={20} className="text-purple-600" />
+            <div className="w-10 h-10 bg-accent-tint border border-accent-border rounded-lg flex items-center justify-center">
+              <Building2 size={20} className="text-accent-ink" />
             </div>
             <div>
-              <p className="text-xs text-stone-500">Total All-in</p>
-              <p className="text-lg font-semibold text-stone-800">
+              <p className="text-xs text-ink-subtle font-medium">Total All-in</p>
+              <p className="text-lg font-semibold text-neutral-800 tabular-nums">
                 {formatCurrency(vendors.filter(v => v.type === 'All-in').reduce((sum, v) => sum + Number(v.deal_price), 0))}
               </p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
+        <div className="wedding-card rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-              <Building2 size={20} className="text-blue-600" />
+            <div className="w-10 h-10 bg-secondary-tint border border-secondary-border rounded-lg flex items-center justify-center">
+              <Building2 size={20} className="text-secondary" />
             </div>
             <div>
-              <p className="text-xs text-stone-500">Total Satuan</p>
-              <p className="text-lg font-semibold text-stone-800">
+              <p className="text-xs text-ink-subtle font-medium">Total Satuan</p>
+              <p className="text-lg font-semibold text-neutral-800 tabular-nums">
                 {formatCurrency(vendors.filter(v => v.type === 'Satuan').reduce((sum, v) => sum + Number(v.deal_price), 0))}
               </p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
+        <div className="wedding-card rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-stone-100 rounded-lg flex items-center justify-center">
-              <Building2 size={20} className="text-stone-600" />
+            <div className="w-10 h-10 bg-primary-tint border border-primary-border rounded-lg flex items-center justify-center">
+              <Building2 size={20} className="text-primary" />
             </div>
             <div>
-              <p className="text-xs text-stone-500">Total Vendor</p>
-              <p className="text-lg font-semibold text-stone-800">{vendors.length}</p>
+              <p className="text-xs text-ink-subtle font-medium">Total Vendor</p>
+              <p className="text-lg font-semibold text-neutral-800 tabular-nums">{vendors.length}</p>
             </div>
           </div>
         </div>
@@ -438,10 +438,10 @@ export default function Vendors() {
           <button
             key={t}
             onClick={() => setFilterType(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
+            className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
               filterType === t
-                ? 'border-stone-800 bg-stone-800 text-white'
-                : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
+                ? 'border-primary bg-primary text-white'
+                : 'border-neutral-300 bg-neutral-100 text-ink-muted hover:bg-neutral-200 hover:text-neutral-800'
             }`}
           >
             {t}
@@ -456,33 +456,33 @@ export default function Vendors() {
 
       {/* Form */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-stone-200 p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="wedding-card rounded-xl p-6 space-y-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-stone-800">
+            <h3 className="text-lg font-semibold text-neutral-800">
               {editingId ? 'Edit Vendor' : 'Tambah Vendor Baru'}
             </h3>
-            <button type="button" onClick={resetForm} className="p-2 hover:bg-stone-100 rounded-lg">
-              <X size={20} className="text-stone-500" />
+            <button type="button" onClick={resetForm} className="p-2 hover:bg-neutral-200 rounded-lg transition-colors">
+              <X size={20} className="text-ink-muted" />
             </button>
           </div>
 
           {/* Nama */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
-              Nama Vendor <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium text-neutral-800 mb-1.5">
+              Nama Vendor <span className="text-danger">*</span>
             </label>
             <input
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
-              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+              className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
             />
           </div>
 
           {/* Tipe */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">Tipe Vendor</label>
+            <label className="block text-sm font-medium text-neutral-800 mb-1.5">Tipe Vendor</label>
             <div className="flex gap-2">
               {(['All-in', 'Satuan'] as const).map((t) => (
                 <button
@@ -492,10 +492,10 @@ export default function Vendors() {
                     setForm({ ...form, type: t });
                     if (t === 'All-in') setForm(prev => ({ ...prev, category: 'WO' }));
                   }}
-                  className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors ${
+                  className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-medium border-2 transition-colors ${
                     form.type === t
                       ? typeBadge(t) + ' border-current'
-                      : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                      : 'border-neutral-300 bg-neutral-100 text-ink-muted hover:border-primary/40'
                   }`}
                 >
                   {t}
@@ -506,12 +506,12 @@ export default function Vendors() {
 
           {/* Kategori */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">Kategori</label>
+            <label className="block text-sm font-medium text-neutral-800 mb-1.5">Kategori</label>
             <select
               value={form.category}
               onChange={(e) => handleCategoryChange(e.target.value)}
               disabled={form.type === 'All-in'}
-              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300 disabled:bg-stone-100 disabled:cursor-not-allowed"
+              className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary disabled:bg-neutral-200 disabled:cursor-not-allowed"
             >
               {VENDOR_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
@@ -522,20 +522,20 @@ export default function Vendors() {
           {/* Checklist Detail Paket */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <label className="block text-sm font-medium text-stone-700">
-                <ListChecks size={16} className="inline mr-2" />
+              <label className="block text-sm font-medium text-neutral-800">
+                <ListChecks size={16} className="inline mr-2 text-primary" />
                 Checklist Detail Paket
               </label>
-              <span className="text-xs text-stone-500">
+              <span className="text-xs text-ink-muted">
                 {countCheckedItems(checklist)} item tercentang
               </span>
             </div>
-            <div className="bg-stone-50 rounded-lg p-4 border border-stone-200 space-y-2 max-h-80 overflow-y-auto">
+            <div className="bg-neutral-200/70 rounded-xl p-4 border border-neutral-300 space-y-2 max-h-80 overflow-y-auto">
               {(CHECKLIST_TEMPLATES[form.category] || []).map((item) => {
                 const isChecked = checklist[item.id]?.checked || false;
                 const notes = checklist[item.id]?.notes || '';
                 return (
-                  <div key={item.id} className="p-2 hover:bg-white rounded-lg transition-colors">
+                  <div key={item.id} className="p-2 hover:bg-neutral-100 rounded-lg transition-colors">
                     <div className="flex items-start gap-3">
                       <button
                         type="button"
@@ -543,24 +543,24 @@ export default function Vendors() {
                         className="flex-shrink-0 mt-0.5"
                       >
                         {isChecked ? (
-                          <CheckSquare size={20} className="text-emerald-600" />
+                          <CheckSquare size={20} className="text-primary" />
                         ) : (
-                          <Square size={20} className="text-stone-400" />
+                          <Square size={20} className="text-ink-subtle" />
                         )}
                       </button>
                       <div className="flex-1">
-                        <p className={`text-sm ${isChecked ? 'text-stone-800 font-medium' : 'text-stone-600'}`}>
+                        <p className={`text-sm ${isChecked ? 'text-neutral-800 font-medium' : 'text-ink-muted'}`}>
                           {item.question}
                         </p>
                         {item.description && (
-                          <p className="text-xs text-stone-500 mt-0.5">{item.description}</p>
+                          <p className="text-xs text-ink-subtle mt-0.5">{item.description}</p>
                         )}
                         <input
                           type="text"
                           value={notes}
                           onChange={(e) => handleChangeChecklistNote(item.id, e.target.value)}
                           placeholder="Catatan (opsional)..."
-                          className="w-full mt-2 text-xs px-3 py-1.5 border-l-2 rounded-r-lg focus:ring-2 outline-none transition-colors border-stone-300 bg-white focus:ring-stone-300"
+                          className="w-full mt-2 text-xs px-3 py-1.5 border-l-2 rounded-r-lg focus:ring-2 outline-none transition-colors border-neutral-300 bg-neutral-100 text-neutral-800 focus:ring-primary/25 focus:border-primary"
                         />
                       </div>
                     </div>
@@ -572,13 +572,13 @@ export default function Vendors() {
             {/* Custom Checklist */}
             {customChecklist.length > 0 && (
               <div className="mt-4">
-                <div className="bg-amber-50 rounded-lg p-4 border border-amber-200 space-y-2">
-                  <p className="text-sm font-medium text-stone-700 mb-2">Checklist Custom</p>
+                <div className="bg-accent-tint rounded-xl p-4 border border-accent-border space-y-2">
+                  <p className="text-sm font-medium text-neutral-800 mb-2">Checklist Custom</p>
                   {customChecklist.map((item) => {
                     const isChecked = checklist[item.id]?.checked || false;
                     const notes = checklist[item.id]?.notes || '';
                     return (
-                      <div key={item.id} className="p-2 hover:bg-white rounded-lg transition-colors">
+                      <div key={item.id} className="p-2 hover:bg-neutral-100 rounded-lg transition-colors">
                         <div className="flex items-start gap-3">
                           <button
                             type="button"
@@ -586,27 +586,27 @@ export default function Vendors() {
                             className="flex-shrink-0 mt-0.5"
                           >
                             {isChecked ? (
-                              <CheckSquare size={20} className="text-amber-600" />
+                              <CheckSquare size={20} className="text-accent-ink" />
                             ) : (
-                              <Square size={20} className="text-stone-400" />
+                              <Square size={20} className="text-ink-subtle" />
                             )}
                           </button>
                           <div className="flex-1">
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <p className={`text-sm ${isChecked ? 'text-stone-800 font-medium' : 'text-stone-600'}`}>
+                                <p className={`text-sm ${isChecked ? 'text-neutral-800 font-medium' : 'text-ink-muted'}`}>
                                   {item.question}
                                 </p>
                                 {item.description && (
-                                  <p className="text-xs text-stone-500 mt-0.5">{item.description}</p>
+                                  <p className="text-xs text-ink-subtle mt-0.5">{item.description}</p>
                                 )}
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveCustomChecklist(item.id)}
-                                className="p-1 hover:bg-red-50 rounded"
+                                className="p-1 hover:bg-danger-tint rounded"
                               >
-                                <Trash2 size={14} className="text-red-500" />
+                                <Trash2 size={14} className="text-danger-ink" />
                               </button>
                             </div>
                             <input
@@ -614,7 +614,7 @@ export default function Vendors() {
                               value={notes}
                               onChange={(e) => handleChangeChecklistNote(item.id, e.target.value)}
                               placeholder="Catatan (opsional)..."
-                              className="w-full mt-2 text-xs px-3 py-1.5 border-l-2 rounded-r-lg focus:ring-2 outline-none border-stone-300 bg-white focus:ring-stone-300"
+                              className="w-full mt-2 text-xs px-3 py-1.5 border-l-2 rounded-r-lg focus:ring-2 outline-none border-neutral-300 bg-neutral-100 text-neutral-800 focus:ring-primary/25 focus:border-primary"
                             />
                           </div>
                         </div>
@@ -631,45 +631,45 @@ export default function Vendors() {
                 <button
                   type="button"
                   onClick={() => setShowCustomForm(true)}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-stone-300 text-stone-600 rounded-lg hover:bg-stone-50 hover:border-stone-400 transition-colors text-sm font-medium"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-neutral-300 text-ink-muted rounded-xl hover:bg-neutral-200 hover:border-primary/40 hover:text-neutral-800 transition-colors text-sm font-medium"
                 >
                   <Plus size={16} />
                   Tambah Checklist Custom
                 </button>
               ) : (
-                <div className="bg-stone-50 rounded-lg p-4 border border-stone-200 space-y-3">
+                <div className="bg-neutral-200 rounded-xl p-4 border border-neutral-300 space-y-3">
                   <div>
-                    <label className="block text-sm font-medium text-stone-700 mb-1.5">Pertanyaan</label>
+                    <label className="block text-sm font-medium text-neutral-800 mb-1.5">Pertanyaan</label>
                     <input
                       type="text"
                       value={customQuestion}
                       onChange={(e) => setCustomQuestion(e.target.value)}
                       placeholder="Contoh: Apakah termasuk biaya transportasi?"
-                      className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                      className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-100 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-stone-700 mb-1.5">Deskripsi (opsional)</label>
+                    <label className="block text-sm font-medium text-neutral-800 mb-1.5">Deskripsi (opsional)</label>
                     <input
                       type="text"
                       value={customDescription}
                       onChange={(e) => setCustomDescription(e.target.value)}
                       placeholder="Penjelasan detail..."
-                      className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                      className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-100 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                     />
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => { setShowCustomForm(false); setCustomQuestion(''); setCustomDescription(''); }}
-                      className="flex-1 px-4 py-2 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 text-sm font-medium"
+                      className="flex-1 px-4 py-2 bg-neutral-100 border border-neutral-300 text-neutral-800 rounded-xl hover:bg-neutral-200 text-sm font-medium"
                     >
                       Batal
                     </button>
                     <button
                       type="button"
                       onClick={handleAddCustomChecklist}
-                      className="flex-1 px-4 py-2 bg-stone-800 text-white rounded-lg hover:bg-stone-700 text-sm font-medium"
+                      className="flex-1 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary-dark text-sm font-medium"
                     >
                       Tambah
                     </button>
@@ -682,61 +682,61 @@ export default function Vendors() {
           {/* Kontak */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">WhatsApp</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">WhatsApp</label>
               <input
                 type="tel"
                 value={form.contact_wa}
                 onChange={(e) => setForm({ ...form, contact_wa: e.target.value })}
                 placeholder="08xxxxxxxxxx"
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">Email</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">Email</label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="email@vendor.com"
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
           </div>
 
           {/* Alamat */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">Alamat</label>
+            <label className="block text-sm font-medium text-neutral-800 mb-1.5">Alamat</label>
             <textarea
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               placeholder="Alamat vendor..."
               rows={2}
-              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300 resize-none"
+              className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary resize-none"
             />
           </div>
 
           {/* Harga */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">Harga Deal</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">Harga Deal</label>
               <input
                 type="number"
                 value={form.deal_price}
                 onChange={(e) => setForm({ ...form, deal_price: e.target.value })}
                 placeholder="0"
                 min="0"
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">DP</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">DP</label>
               <input
                 type="number"
                 value={form.dp_amount}
                 onChange={(e) => setForm({ ...form, dp_amount: e.target.value })}
                 placeholder="0"
                 min="0"
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
           </div>
@@ -744,38 +744,38 @@ export default function Vendors() {
           {/* Jatuh Tempo */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">Jatuh Tempo DP</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">Jatuh Tempo DP</label>
               <input
                 type="date"
                 value={form.due_date_dp}
                 onChange={(e) => setForm({ ...form, due_date_dp: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">Jatuh Tempo Pelunasan</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">Jatuh Tempo Pelunasan</label>
               <input
                 type="date"
                 value={form.due_date_final}
                 onChange={(e) => setForm({ ...form, due_date_final: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
           </div>
 
           {/* Status Kontrak */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">Status Kontrak</label>
+            <label className="block text-sm font-medium text-neutral-800 mb-1.5">Status Kontrak</label>
             <div className="flex gap-2 flex-wrap">
               {CONTRACT_STATUSES.map((status) => (
                 <button
                   key={status}
                   type="button"
                   onClick={() => setForm({ ...form, contract_status: status })}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium border-2 transition-colors ${
+                  className={`px-4 py-2 rounded-xl text-sm font-medium border-2 transition-colors ${
                     form.contract_status === status
                       ? statusBadge(status) + ' border-current'
-                      : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                      : 'border-neutral-300 bg-neutral-100 text-ink-muted hover:border-primary/40'
                   }`}
                 >
                   {status}
@@ -787,7 +787,7 @@ export default function Vendors() {
           {/* Rating & Review */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">Rating (1-5)</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">Rating (1-5)</label>
               <input
                 type="number"
                 value={form.rating}
@@ -795,47 +795,47 @@ export default function Vendors() {
                 placeholder="1-5"
                 min="1"
                 max="5"
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">Review</label>
+              <label className="block text-sm font-medium text-neutral-800 mb-1.5">Review</label>
               <input
                 type="text"
                 value={form.review}
                 onChange={(e) => setForm({ ...form, review: e.target.value })}
                 placeholder="Review singkat..."
-                className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
               />
             </div>
           </div>
 
           {/* Catatan */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">Catatan</label>
+            <label className="block text-sm font-medium text-neutral-800 mb-1.5">Catatan</label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Catatan tambahan..."
               rows={2}
-              className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300 resize-none"
+              className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary resize-none"
             />
           </div>
 
           {/* Foto */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
-              <ImageIcon size={16} className="inline mr-1.5" />
+            <label className="block text-sm font-medium text-neutral-800 mb-1.5">
+              <ImageIcon size={16} className="inline mr-1.5 text-primary" />
               Foto Vendor ({form.photos.length}/5)
             </label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-3">
               {form.photos.map((url, i) => (
-                <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-stone-200 group">
+                <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-neutral-300 group">
                   <img src={url} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => handleRemovePhoto(i)}
-                    className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 hover:bg-red-500 transition-all"
+                    className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center rounded-full bg-neutral-800/70 text-white opacity-0 group-hover:opacity-100 hover:bg-danger transition-all"
                   >
                     <X size={12} />
                   </button>
@@ -846,17 +846,17 @@ export default function Vendors() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="aspect-square rounded-lg border-2 border-dashed border-stone-300 flex flex-col items-center justify-center gap-1 hover:border-stone-400 hover:bg-stone-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="aspect-square rounded-lg border-2 border-dashed border-neutral-300 flex flex-col items-center justify-center gap-1 hover:border-primary/50 hover:bg-neutral-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isUploading ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></div>
-                      <span className="text-xs text-stone-500">Uploading...</span>
+                      <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                      <span className="text-xs text-ink-muted">Uploading...</span>
                     </>
                   ) : (
                     <>
-                      <Plus size={20} className="text-stone-400" />
-                      <span className="text-xs text-stone-500">Upload Foto</span>
+                      <Plus size={20} className="text-ink-subtle" />
+                      <span className="text-xs text-ink-muted">Upload Foto</span>
                     </>
                   )}
                 </button>
@@ -870,23 +870,23 @@ export default function Vendors() {
               onChange={handleFileSelect}
               className="hidden"
             />
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-ink-muted">
               Upload foto contoh hasil kerja vendor (makanan, dekorasi, venue, dll). Format: JPG, JPEG, PNG. Maksimal 2MB per foto. Maksimal 5 foto.
             </p>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-stone-100">
+          <div className="flex gap-3 pt-4 border-t border-neutral-300/70">
             <button
               type="button"
               onClick={resetForm}
-              className="flex-1 px-5 py-2.5 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 text-sm font-medium"
+              className="flex-1 px-5 py-2.5 bg-neutral-200 text-neutral-800 rounded-xl hover:bg-neutral-300/60 text-sm font-medium transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="flex-1 px-5 py-2.5 bg-stone-800 text-white rounded-lg hover:bg-stone-700 text-sm font-medium"
+              className="flex-1 px-5 py-2.5 bg-primary text-white rounded-xl hover:bg-primary-dark text-sm font-medium transition-colors"
             >
               {editingId ? 'Update' : 'Simpan'}
             </button>
@@ -896,10 +896,10 @@ export default function Vendors() {
 
       {/* Vendor Cards */}
       {filteredVendors.length === 0 ? (
-        <div className="bg-white rounded-xl border border-stone-200 p-12 text-center">
-          <Building2 size={48} className="text-stone-300 mx-auto mb-4" />
-          <p className="text-stone-500 font-medium">Belum ada vendor</p>
-          <p className="text-sm text-stone-400 mt-1">Mulai tambahkan vendor untuk pernikahan Anda</p>
+        <div className="wedding-card rounded-xl p-12 text-center">
+          <Building2 size={48} className="text-neutral-300 mx-auto mb-4" />
+          <p className="text-neutral-800 font-medium">Belum ada vendor</p>
+          <p className="text-sm text-ink-muted mt-1">Mulai tambahkan vendor untuk pernikahan Anda</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -909,10 +909,10 @@ export default function Vendors() {
             const vendorPhotos = vendor.photos || [];
 
             return (
-              <div key={vendor.id} className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+              <div key={vendor.id} className="wedding-card wedding-card-interactive rounded-xl overflow-hidden">
                 {/* Photo Carousel */}
                 {vendorPhotos.length > 0 && (
-                  <div className="relative aspect-video bg-stone-100">
+                  <div className="relative aspect-video bg-neutral-200">
                     <img
                       src={vendorPhotos[currentIdx]}
                       alt={`${vendor.name} photo`}
@@ -922,17 +922,17 @@ export default function Vendors() {
                       <>
                         <button
                           onClick={() => prevPhoto(vendor.id, vendorPhotos.length)}
-                          className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white text-stone-600 shadow-sm"
+                          className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/85 hover:bg-white text-neutral-800 shadow-sm"
                         >
                           <ChevronLeft size={16} />
                         </button>
                         <button
                           onClick={() => nextPhoto(vendor.id, vendorPhotos.length)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/80 hover:bg-white text-stone-600 shadow-sm"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/85 hover:bg-white text-neutral-800 shadow-sm"
                         >
                           <ChevronRight size={16} />
                         </button>
-                        <span className="absolute bottom-2 right-2 text-xs bg-black/50 text-white px-2 py-0.5 rounded-full">
+                        <span className="absolute bottom-2 right-2 text-xs bg-neutral-800/65 text-white px-2 py-0.5 rounded-full">
                           {currentIdx + 1} / {vendorPhotos.length}
                         </span>
                       </>
@@ -944,12 +944,12 @@ export default function Vendors() {
                   {/* Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-stone-800 truncate">{vendor.name}</h3>
+                      <h3 className="font-semibold text-neutral-800 truncate">{vendor.name}</h3>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${typeBadge(vendor.type)}`}>
                           {vendor.type}
                         </span>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-neutral-200 text-ink-muted border border-neutral-300">
                           {vendor.category}
                         </span>
                       </div>
@@ -961,13 +961,13 @@ export default function Vendors() {
 
                   {/* Progress Bar */}
                   <div className="mb-3">
-                    <div className="flex justify-between text-xs text-stone-500 mb-1">
+                    <div className="flex justify-between text-xs text-ink-muted mb-1">
                       <span>Progress Pembayaran</span>
-                      <span>{progress.toFixed(0)}%</span>
+                      <span className="tabular-nums">{progress.toFixed(0)}%</span>
                     </div>
-                    <div className="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                    <div className="w-full bg-neutral-200 rounded-full h-2 overflow-hidden">
                       <div
-                        className="h-full bg-emerald-600 transition-all"
+                        className="h-full bg-primary transition-all"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
@@ -976,19 +976,19 @@ export default function Vendors() {
                   {/* Info */}
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-stone-500">Harga Deal:</span>
-                      <span className="font-semibold text-stone-800">{formatCurrency(Number(vendor.deal_price))}</span>
+                      <span className="text-ink-muted">Harga Deal:</span>
+                      <span className="font-semibold text-neutral-800 tabular-nums">{formatCurrency(Number(vendor.deal_price))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-stone-500">DP:</span>
-                      <span className="font-medium text-stone-700">{formatCurrency(Number(vendor.dp_amount))}</span>
+                      <span className="text-ink-muted">DP:</span>
+                      <span className="font-medium text-neutral-800 tabular-nums">{formatCurrency(Number(vendor.dp_amount))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-stone-500">Sisa:</span>
-                      <span className="font-medium text-rose-600">{formatCurrency(Number(vendor.deal_price) - Number(vendor.dp_amount))}</span>
+                      <span className="text-ink-muted">Sisa:</span>
+                      <span className="font-medium text-danger-ink tabular-nums">{formatCurrency(Number(vendor.deal_price) - Number(vendor.dp_amount))}</span>
                     </div>
                     {vendor.due_date_final && (
-                      <div className="flex items-center gap-2 text-xs text-stone-500 pt-2 border-t border-stone-100">
+                      <div className="flex items-center gap-2 text-xs text-ink-muted pt-2 border-t border-neutral-300/70">
                         <Calendar size={12} />
                         <span>Jatuh tempo: {new Date(vendor.due_date_final).toLocaleDateString('id-ID')}</span>
                       </div>
@@ -997,9 +997,9 @@ export default function Vendors() {
 
                   {/* Checklist Summary */}
                   {vendor.checklist && countCheckedItems(vendor.checklist) > 0 && (
-                    <div className="mt-3 pt-3 border-t border-stone-100">
-                      <div className="flex items-center gap-2 text-xs text-stone-600">
-                        <ListChecks size={14} className="text-emerald-600" />
+                    <div className="mt-3 pt-3 border-t border-neutral-300/70">
+                      <div className="flex items-center gap-2 text-xs text-ink-muted">
+                        <ListChecks size={14} className="text-primary" />
                         <span className="font-medium">
                           {countCheckedItems(vendor.checklist)} item termasuk
                         </span>
@@ -1008,7 +1008,7 @@ export default function Vendors() {
                   )}
 
                   {/* Audit Info */}
-                  <div className="mt-3 pt-3 border-t border-stone-100">
+                  <div className="mt-3 pt-3 border-t border-neutral-300/70">
                     <AuditBadge 
                       updatedBy={vendor.updated_by} 
                       updatedAt={vendor.updated_at}
@@ -1017,24 +1017,24 @@ export default function Vendors() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-2 mt-4 pt-4 border-t border-stone-100">
+                  <div className="flex gap-2 mt-4 pt-4 border-t border-neutral-300/70">
                     <button
                       onClick={() => setDetailVendorId(vendor.id)}
-                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 transition-colors font-medium"
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-primary-tint text-primary-dark rounded-lg hover:bg-primary-border/60 transition-colors font-medium"
                     >
                       <Eye size={12} />
                       Detail
                     </button>
                     <button
                       onClick={() => handleEdit(vendor)}
-                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors font-medium"
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-secondary-tint text-secondary rounded-lg hover:bg-secondary-border/60 transition-colors font-medium"
                     >
                       <Pencil size={12} />
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(vendor.id, vendor.name)}
-                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium"
+                      className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs bg-danger-tint text-danger-ink rounded-lg hover:bg-danger/20 transition-colors font-medium"
                     >
                       <Trash2 size={12} />
                       Hapus
@@ -1049,12 +1049,12 @@ export default function Vendors() {
 
       {/* Detail Modal */}
       {detailVendor && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b border-stone-200 p-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-stone-800">{detailVendor.name}</h2>
-              <button onClick={() => setDetailVendorId(null)} className="p-2 hover:bg-stone-100 rounded-lg">
-                <X size={20} className="text-stone-500" />
+        <div className="fixed inset-0 bg-neutral-800/45 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-neutral-100 border-b border-neutral-300 p-4 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-neutral-800">{detailVendor.name}</h2>
+              <button onClick={() => setDetailVendorId(null)} className="p-2 hover:bg-neutral-200 rounded-lg transition-colors">
+                <X size={20} className="text-ink-muted" />
               </button>
             </div>
             <div className="p-6 space-y-4">
@@ -1070,42 +1070,42 @@ export default function Vendors() {
               {/* Info */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-stone-500">Tipe</p>
-                  <p className="font-medium">{detailVendor.type}</p>
+                  <p className="text-ink-muted">Tipe</p>
+                  <p className="font-medium text-neutral-800">{detailVendor.type}</p>
                 </div>
                 <div>
-                  <p className="text-stone-500">Kategori</p>
-                  <p className="font-medium">{detailVendor.category}</p>
+                  <p className="text-ink-muted">Kategori</p>
+                  <p className="font-medium text-neutral-800">{detailVendor.category}</p>
                 </div>
                 <div>
-                  <p className="text-stone-500">Status</p>
-                  <p className="font-medium">{detailVendor.contract_status}</p>
+                  <p className="text-ink-muted">Status</p>
+                  <p className="font-medium text-neutral-800">{detailVendor.contract_status}</p>
                 </div>
                 <div>
-                  <p className="text-stone-500">Rating</p>
-                  <p className="font-medium">{detailVendor.rating ? `${detailVendor.rating}/5` : '-'}</p>
+                  <p className="text-ink-muted">Rating</p>
+                  <p className="font-medium text-neutral-800">{detailVendor.rating ? `${detailVendor.rating}/5` : '-'}</p>
                 </div>
               </div>
 
               {/* Contact */}
               {(detailVendor.contact_wa || detailVendor.email || detailVendor.address) && (
                 <div className="space-y-2 text-sm">
-                  <h3 className="font-semibold text-stone-800">Kontak</h3>
+                  <h3 className="font-semibold text-neutral-800">Kontak</h3>
                   {detailVendor.contact_wa && (
-                    <div className="flex items-center gap-2">
-                      <Phone size={14} className="text-stone-400" />
+                    <div className="flex items-center gap-2 text-neutral-800">
+                      <Phone size={14} className="text-ink-subtle" />
                       <span>{detailVendor.contact_wa}</span>
                     </div>
                   )}
                   {detailVendor.email && (
-                    <div className="flex items-center gap-2">
-                      <Mail size={14} className="text-stone-400" />
+                    <div className="flex items-center gap-2 text-neutral-800">
+                      <Mail size={14} className="text-ink-subtle" />
                       <span>{detailVendor.email}</span>
                     </div>
                   )}
                   {detailVendor.address && (
-                    <div className="flex items-start gap-2">
-                      <MapPin size={14} className="text-stone-400 mt-0.5" />
+                    <div className="flex items-start gap-2 text-neutral-800">
+                      <MapPin size={14} className="text-ink-subtle mt-0.5" />
                       <span>{detailVendor.address}</span>
                     </div>
                   )}
@@ -1114,27 +1114,27 @@ export default function Vendors() {
 
               {/* Pricing */}
               <div className="space-y-2 text-sm">
-                <h3 className="font-semibold text-stone-800">Pembayaran</h3>
+                <h3 className="font-semibold text-neutral-800">Pembayaran</h3>
                 <div className="flex justify-between">
-                  <span className="text-stone-500">Harga Deal</span>
-                  <span className="font-semibold">{formatCurrency(Number(detailVendor.deal_price))}</span>
+                  <span className="text-ink-muted">Harga Deal</span>
+                  <span className="font-semibold text-neutral-800 tabular-nums">{formatCurrency(Number(detailVendor.deal_price))}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-stone-500">DP</span>
-                  <span>{formatCurrency(Number(detailVendor.dp_amount))}</span>
+                  <span className="text-ink-muted">DP</span>
+                  <span className="text-neutral-800 tabular-nums">{formatCurrency(Number(detailVendor.dp_amount))}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-stone-500">Sisa</span>
-                  <span className="font-medium text-rose-600">{formatCurrency(Number(detailVendor.deal_price) - Number(detailVendor.dp_amount))}</span>
+                  <span className="text-ink-muted">Sisa</span>
+                  <span className="font-medium text-danger-ink tabular-nums">{formatCurrency(Number(detailVendor.deal_price) - Number(detailVendor.dp_amount))}</span>
                 </div>
                 {detailVendor.due_date_dp && (
-                  <div className="flex justify-between text-xs text-stone-500">
+                  <div className="flex justify-between text-xs text-ink-muted">
                     <span>Jatuh Tempo DP</span>
                     <span>{new Date(detailVendor.due_date_dp).toLocaleDateString('id-ID')}</span>
                   </div>
                 )}
                 {detailVendor.due_date_final && (
-                  <div className="flex justify-between text-xs text-stone-500">
+                  <div className="flex justify-between text-xs text-ink-muted">
                     <span>Jatuh Tempo Pelunasan</span>
                     <span>{new Date(detailVendor.due_date_final).toLocaleDateString('id-ID')}</span>
                   </div>
@@ -1144,16 +1144,16 @@ export default function Vendors() {
               {/* Checklist */}
               {detailVendor.checklist && countCheckedItems(detailVendor.checklist) > 0 && (
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-stone-800">Checklist Paket</h3>
+                  <h3 className="font-semibold text-neutral-800">Checklist Paket</h3>
                   <div className="space-y-1">
                     {Object.entries(detailVendor.checklist)
                       .filter(([_, item]) => item.checked)
                       .map(([id, item]) => (
                         <div key={id} className="flex items-start gap-2 text-sm">
-                          <CheckSquare size={16} className="text-emerald-600 mt-0.5 flex-shrink-0" />
+                          <CheckSquare size={16} className="text-primary mt-0.5 flex-shrink-0" />
                           <div>
-                            <p className="text-stone-700">{id.replace(/_/g, ' ')}</p>
-                            {item.notes && <p className="text-xs text-stone-500">{item.notes}</p>}
+                            <p className="text-neutral-800">{id.replace(/_/g, ' ')}</p>
+                            {item.notes && <p className="text-xs text-ink-muted">{item.notes}</p>}
                           </div>
                         </div>
                       ))}
@@ -1164,21 +1164,21 @@ export default function Vendors() {
               {/* Review */}
               {detailVendor.review && (
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-stone-800">Review</h3>
-                  <p className="text-sm text-stone-600">{detailVendor.review}</p>
+                  <h3 className="font-semibold text-neutral-800">Review</h3>
+                  <p className="text-sm text-ink-muted">{detailVendor.review}</p>
                 </div>
               )}
 
               {/* Notes */}
               {detailVendor.notes && (
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-stone-800">Catatan</h3>
-                  <p className="text-sm text-stone-600">{detailVendor.notes}</p>
+                  <h3 className="font-semibold text-neutral-800">Catatan</h3>
+                  <p className="text-sm text-ink-muted">{detailVendor.notes}</p>
                 </div>
               )}
 
               {/* Audit */}
-              <div className="pt-4 border-t border-stone-100">
+              <div className="pt-4 border-t border-neutral-300/70">
                 <AuditBadge 
                   updatedBy={detailVendor.updated_by} 
                   updatedAt={detailVendor.updated_at}
@@ -1187,16 +1187,16 @@ export default function Vendors() {
               </div>
 
               {/* Actions */}
-              <div className="flex gap-2 pt-4 border-t border-stone-100">
+              <div className="flex gap-2 pt-4 border-t border-neutral-300/70">
                 <button
                   onClick={() => { setDetailVendorId(null); handleEdit(detailVendor); }}
-                  className="flex-1 px-4 py-2.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 text-sm font-medium"
+                  className="flex-1 px-4 py-2.5 bg-secondary-tint text-secondary rounded-xl hover:bg-secondary-border/60 text-sm font-medium transition-colors"
                 >
                   Edit Vendor
                 </button>
                 <button
                   onClick={() => setDetailVendorId(null)}
-                  className="flex-1 px-4 py-2.5 bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 text-sm font-medium"
+                  className="flex-1 px-4 py-2.5 bg-neutral-200 text-neutral-800 rounded-xl hover:bg-neutral-300/60 text-sm font-medium transition-colors"
                 >
                   Tutup
                 </button>

@@ -102,26 +102,26 @@ export default function Guests() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'attending':
-        return <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">Hadir</span>;
+        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-tint text-success-ink">Hadir</span>;
       case 'not_attending':
-        return <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-600">Tidak Hadir</span>;
+        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger-tint text-danger-ink">Tidak Hadir</span>;
       default:
-        return <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-500">Belum Respon</span>;
+        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-200 text-ink-muted">Belum Respon</span>;
     }
   };
 
-  if (loading) return <div className="text-stone-400 text-sm">Memuat...</div>;
+  if (loading) return <div className="text-ink-muted text-sm">Memuat...</div>;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-stone-800">Tamu Undangan</h1>
-          <p className="text-sm text-stone-400 mt-1">Kelola daftar tamu pernikahan</p>
+          <h1 className="text-2xl font-semibold text-neutral-800">Tamu Undangan</h1>
+          <p className="text-sm text-ink-muted mt-1">Kelola daftar tamu pernikahan</p>
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors shadow-xs"
         >
           <Plus size={16} />
           Tambah Tamu
@@ -130,17 +130,17 @@ export default function Guests() {
 
       {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <p className="text-xs text-stone-400 uppercase tracking-wide">Total Tamu</p>
-          <p className="text-lg font-semibold text-stone-800 mt-1">{guests.length} orang / {totalPax} pax</p>
+        <div className="wedding-card rounded-xl p-4">
+          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Total Tamu</p>
+          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{guests.length} orang / {totalPax} pax</p>
         </div>
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <p className="text-xs text-stone-400 uppercase tracking-wide">Konfirmasi Hadir</p>
-          <p className="text-lg font-semibold text-emerald-700 mt-1">{attending.length} / {attendingPax} pax</p>
+        <div className="wedding-card rounded-xl p-4">
+          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Konfirmasi Hadir</p>
+          <p className="text-lg font-semibold text-primary-dark mt-1 tabular-nums">{attending.length} / {attendingPax} pax</p>
         </div>
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <p className="text-xs text-stone-400 uppercase tracking-wide">Belum Respon</p>
-          <p className="text-lg font-semibold text-stone-800 mt-1">{guests.filter((g) => g.status === 'no_response').length}</p>
+        <div className="wedding-card rounded-xl p-4">
+          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Belum Respon</p>
+          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{guests.filter((g) => g.status === 'no_response').length}</p>
         </div>
       </div>
 
@@ -150,8 +150,10 @@ export default function Guests() {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              filter === f ? 'bg-stone-800 text-white' : 'bg-white border border-stone-200 text-stone-500 hover:bg-stone-50'
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+              filter === f
+                ? 'bg-primary text-white'
+                : 'bg-neutral-100 border border-neutral-300 text-ink-muted hover:bg-neutral-200 hover:text-neutral-800'
             }`}
           >
             {f === 'all' ? 'Semua' : STATUS_OPTIONS.find((s) => s.value === f)?.label}
@@ -161,43 +163,43 @@ export default function Guests() {
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-stone-800">{editingId ? 'Edit Tamu' : 'Tambah Tamu'}</h2>
-              <button onClick={resetForm} className="p-1 rounded-md hover:bg-stone-100 text-stone-400">
+              <h2 className="text-lg font-semibold text-neutral-800">{editingId ? 'Edit Tamu' : 'Tambah Tamu'}</h2>
+              <button onClick={resetForm} className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-muted hover:text-neutral-800 transition-colors">
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Nama</label>
+                <label className="block text-sm font-medium text-neutral-800 mb-1">Nama</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Jumlah Pax</label>
+                  <label className="block text-sm font-medium text-neutral-800 mb-1">Jumlah Pax</label>
                   <input
                     type="number"
                     value={form.pax}
                     onChange={(e) => setForm({ ...form, pax: e.target.value })}
                     required
                     min="1"
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Status</label>
+                  <label className="block text-sm font-medium text-neutral-800 mb-1">Status</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -207,31 +209,31 @@ export default function Guests() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Kategori</label>
+                  <label className="block text-sm font-medium text-neutral-800 mb-1">Kategori</label>
                   <input
                     type="text"
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     placeholder="Keluarga, Teman, dll"
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Circle</label>
+                  <label className="block text-sm font-medium text-neutral-800 mb-1">Circle</label>
                   <input
                     type="text"
                     value={form.circle}
                     onChange={(e) => setForm({ ...form, circle: e.target.value })}
                     placeholder="SD, Kantor, dll"
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   />
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
-                <button type="button" onClick={resetForm} className="flex-1 py-2 rounded-lg border border-stone-200 text-sm text-stone-600 hover:bg-stone-50">
+                <button type="button" onClick={resetForm} className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors">
                   Batal
                 </button>
-                <button type="submit" className="flex-1 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700">
+                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors">
                   {editingId ? 'Simpan' : 'Tambah'}
                 </button>
               </div>
@@ -241,43 +243,43 @@ export default function Guests() {
       )}
 
       {/* Guest list */}
-      <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+      <div className="wedding-card rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-100">
-                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Nama</th>
-                <th className="text-center px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Pax</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Status</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Kategori</th>
+              <tr className="border-b border-neutral-300 bg-neutral-200/60">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Nama</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Pax</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Status</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Kategori</th>
                 <th className="px-4 py-3 w-20"></th>
               </tr>
             </thead>
             <tbody>
               {filteredGuests.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-stone-400">Belum ada tamu.</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-ink-subtle">Belum ada tamu.</td>
                 </tr>
               ) : (
                 filteredGuests.map((guest) => (
-                  <tr key={guest.id} className="border-b border-stone-50 hover:bg-stone-50/50">
+                  <tr key={guest.id} className="border-b border-neutral-300/60 hover:bg-neutral-200/50 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="text-stone-700 font-medium">{guest.name}</div>
+                      <div className="text-neutral-800 font-medium">{guest.name}</div>
                       <AuditBadge 
                         updatedBy={guest.updated_by} 
                         updatedAt={guest.updated_at}
                         createdAt={guest.created_at}
                       />
                     </td>
-                    <td className="px-4 py-3 text-center text-stone-500">{guest.pax}</td>
+                    <td className="px-4 py-3 text-center text-ink-muted tabular-nums">{guest.pax}</td>
                     <td className="px-4 py-3">{getStatusBadge(guest.status)}</td>
-                    <td className="px-4 py-3 text-stone-500">{guest.category || '—'}</td>
+                    <td className="px-4 py-3 text-ink-muted">{guest.category || '—'}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1 justify-end">
-                        <button onClick={() => handleEdit(guest)} className="p-1.5 rounded-md hover:bg-stone-100 text-stone-400 hover:text-stone-600">
+                        <button onClick={() => handleEdit(guest)} className="p-1.5 rounded-md hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors">
                           <Pencil size={14} />
                         </button>
-                        <button onClick={() => handleDelete(guest.id)} className="p-1.5 rounded-md hover:bg-red-50 text-stone-400 hover:text-red-500">
+                        <button onClick={() => handleDelete(guest.id)} className="p-1.5 rounded-md hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors">
                           <Trash2 size={14} />
                         </button>
                       </div>

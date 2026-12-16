@@ -102,18 +102,18 @@ export default function Seserahan() {
   const boughtItems = items.filter((i) => i.is_bought).length;
   const totalPrice = items.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
 
-  if (loading) return <div className="text-stone-400 text-sm">Memuat...</div>;
+  if (loading) return <div className="text-ink-muted text-sm">Memuat...</div>;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-stone-800">Seserahan</h1>
-          <p className="text-sm text-stone-400 mt-1">Kelola daftar barang seserahan</p>
+          <h1 className="text-2xl font-semibold text-neutral-800">Seserahan</h1>
+          <p className="text-sm text-ink-muted mt-1">Kelola daftar barang seserahan</p>
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors shadow-xs"
         >
           <Plus size={16} />
           Tambah Item
@@ -122,71 +122,71 @@ export default function Seserahan() {
 
       {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <p className="text-xs text-stone-400 uppercase tracking-wide">Total Item</p>
-          <p className="text-lg font-semibold text-stone-800 mt-1">{totalItems}</p>
+        <div className="wedding-card rounded-xl p-4">
+          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Total Item</p>
+          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{totalItems}</p>
         </div>
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <p className="text-xs text-stone-400 uppercase tracking-wide">Sudah Dibeli</p>
-          <p className="text-lg font-semibold text-emerald-700 mt-1">{boughtItems} / {totalItems}</p>
+        <div className="wedding-card rounded-xl p-4">
+          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Sudah Dibeli</p>
+          <p className="text-lg font-semibold text-primary-dark mt-1 tabular-nums">{boughtItems} / {totalItems}</p>
         </div>
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <p className="text-xs text-stone-400 uppercase tracking-wide">Total Harga</p>
-          <p className="text-lg font-semibold text-stone-800 mt-1">{formatCurrency(totalPrice)}</p>
+        <div className="wedding-card rounded-xl p-4">
+          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Total Harga</p>
+          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{formatCurrency(totalPrice)}</p>
         </div>
       </div>
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-stone-800">{editingId ? 'Edit Item' : 'Tambah Item'}</h2>
-              <button onClick={resetForm} className="p-1 rounded-md hover:bg-stone-100 text-stone-400">
+              <h2 className="text-lg font-semibold text-neutral-800">{editingId ? 'Edit Item' : 'Tambah Item'}</h2>
+              <button onClick={resetForm} className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-muted hover:text-neutral-800 transition-colors">
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Nama Barang</label>
+                <label className="block text-sm font-medium text-neutral-800 mb-1">Nama Barang</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Kategori</label>
+                  <label className="block text-sm font-medium text-neutral-800 mb-1">Kategori</label>
                   <input
                     type="text"
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     placeholder="Kosmetik, Makanan, dll"
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">Harga</label>
+                  <label className="block text-sm font-medium text-neutral-800 mb-1">Harga</label>
                   <input
                     type="number"
                     value={form.price}
                     onChange={(e) => setForm({ ...form, price: e.target.value })}
                     min="0"
-                    className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">Link Belanja</label>
+                <label className="block text-sm font-medium text-neutral-800 mb-1">Link Belanja</label>
                 <input
                   type="url"
                   value={form.shop_link}
                   onChange={(e) => setForm({ ...form, shop_link: e.target.value })}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-stone-300"
+                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -195,15 +195,15 @@ export default function Seserahan() {
                   id="is_bought"
                   checked={form.is_bought}
                   onChange={(e) => setForm({ ...form, is_bought: e.target.checked })}
-                  className="rounded border-stone-300"
+                  className="rounded border-neutral-300 accent-primary"
                 />
-                <label htmlFor="is_bought" className="text-sm text-stone-700">Sudah dibeli</label>
+                <label htmlFor="is_bought" className="text-sm text-neutral-800">Sudah dibeli</label>
               </div>
               <div className="flex gap-2 pt-2">
-                <button type="button" onClick={resetForm} className="flex-1 py-2 rounded-lg border border-stone-200 text-sm text-stone-600 hover:bg-stone-50">
+                <button type="button" onClick={resetForm} className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors">
                   Batal
                 </button>
-                <button type="submit" className="flex-1 py-2 rounded-lg bg-stone-800 text-white text-sm font-medium hover:bg-stone-700">
+                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors">
                   {editingId ? 'Simpan' : 'Tambah'}
                 </button>
               </div>
@@ -213,41 +213,41 @@ export default function Seserahan() {
       )}
 
       {/* Items list */}
-      <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+      <div className="wedding-card rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stone-100">
-                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Nama</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Kategori</th>
-                <th className="text-right px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Harga</th>
-                <th className="text-center px-4 py-3 text-xs font-medium text-stone-500 uppercase tracking-wide">Status</th>
+              <tr className="border-b border-neutral-300 bg-neutral-200/60">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Nama</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Kategori</th>
+                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Harga</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Status</th>
                 <th className="px-4 py-3 w-24"></th>
               </tr>
             </thead>
             <tbody>
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-stone-400">Belum ada item seserahan.</td>
+                  <td colSpan={5} className="px-4 py-8 text-center text-ink-subtle">Belum ada item seserahan.</td>
                 </tr>
               ) : (
                 items.map((item) => (
-                  <tr key={item.id} className="border-b border-stone-50 hover:bg-stone-50/50">
+                  <tr key={item.id} className="border-b border-neutral-300/60 hover:bg-neutral-200/50 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="text-stone-700 font-medium">{item.name}</div>
+                      <div className="text-neutral-800 font-medium">{item.name}</div>
                       <AuditBadge 
                         updatedBy={item.updated_by} 
                         updatedAt={item.updated_at}
                         createdAt={item.created_at}
                       />
                     </td>
-                    <td className="px-4 py-3 text-stone-500">{item.category || '—'}</td>
-                    <td className="px-4 py-3 text-right text-stone-700">{item.price ? formatCurrency(Number(item.price)) : '—'}</td>
+                    <td className="px-4 py-3 text-ink-muted">{item.category || '—'}</td>
+                    <td className="px-4 py-3 text-right text-neutral-800 tabular-nums">{item.price ? formatCurrency(Number(item.price)) : '—'}</td>
                     <td className="px-4 py-3 text-center">
                       <button
                         onClick={() => handleToggleBought(item.id, item.is_bought)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                          item.is_bought ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-500'
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors ${
+                          item.is_bought ? 'bg-success-tint text-success-ink' : 'bg-neutral-200 text-ink-muted hover:bg-neutral-300/60'
                         }`}
                       >
                         {item.is_bought && <Check size={12} />}
@@ -257,14 +257,14 @@ export default function Seserahan() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1 justify-end">
                         {item.shop_link && (
-                          <a href={item.shop_link} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md hover:bg-stone-100 text-stone-400 hover:text-stone-600">
+                          <a href={item.shop_link} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors">
                             <ExternalLink size={14} />
                           </a>
                         )}
-                        <button onClick={() => handleEdit(item)} className="p-1.5 rounded-md hover:bg-stone-100 text-stone-400 hover:text-stone-600">
+                        <button onClick={() => handleEdit(item)} className="p-1.5 rounded-md hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors">
                           <Pencil size={14} />
                         </button>
-                        <button onClick={() => handleDelete(item.id)} className="p-1.5 rounded-md hover:bg-red-50 text-stone-400 hover:text-red-500">
+                        <button onClick={() => handleDelete(item.id)} className="p-1.5 rounded-md hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors">
                           <Trash2 size={14} />
                         </button>
                       </div>
