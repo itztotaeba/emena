@@ -30,7 +30,6 @@ import {
   CheckCircle2,
   Clock,
   Circle,
-  Sparkles,
   Heart,
   TrendingUp,
 } from 'lucide-react';
@@ -110,8 +109,9 @@ const formatCompactIDR = (amount: number) => {
 function CoupleHeading({ name }: { name: string | null }) {
   if (!name) {
     return (
-      <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-neutral-800">
-        Dashboard Persiapan Pernikahan
+      <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-semibold text-neutral-800 leading-[1.12] tracking-tight">
+        Jurnal Persiapan{' '}
+        <span className="font-serif-accent italic font-normal text-primary">Pernikahan</span>
       </h1>
     );
   }
@@ -119,16 +119,16 @@ function CoupleHeading({ name }: { name: string | null }) {
   const parts = name.split('&');
   if (parts.length === 2) {
     return (
-      <h1 className="font-editorial text-2xl sm:text-3xl lg:text-[34px] font-semibold text-neutral-800 leading-tight">
+      <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[44px] font-semibold text-neutral-800 leading-[1.1] tracking-tight">
         {parts[0].trim()}{' '}
-        <span className="font-serif-accent italic font-normal text-accent-ink px-0.5">&amp;</span>{' '}
+        <span className="font-serif-accent italic font-normal text-accent-ink px-1">&amp;</span>{' '}
         {parts[1].trim()}
       </h1>
     );
   }
 
   return (
-    <h1 className="font-editorial text-2xl sm:text-3xl lg:text-[34px] font-semibold text-neutral-800 leading-tight">
+    <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-semibold text-neutral-800 leading-[1.12] tracking-tight">
       {name}
     </h1>
   );
@@ -136,16 +136,19 @@ function CoupleHeading({ name }: { name: string | null }) {
 
 function DashboardSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-pulse" aria-busy="true" aria-label="Memuat dashboard">
-      <div className="h-36 rounded-2xl bg-neutral-100 border border-neutral-300" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-36 rounded-2xl bg-neutral-100 border border-neutral-300" />
-        ))}
+    <div className="max-w-7xl mx-auto space-y-5 animate-pulse" aria-busy="true" aria-label="Memuat dashboard">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 h-64 rounded-[30px] liquid-glass" />
+        <div className="lg:col-span-5 h-64 rounded-[30px] liquid-glass" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 h-80 rounded-2xl bg-neutral-100 border border-neutral-300" />
-        <div className="lg:col-span-5 h-80 rounded-2xl bg-neutral-100 border border-neutral-300" />
+        <div className="lg:col-span-5 h-80 rounded-[30px] liquid-glass" />
+        <div className="lg:col-span-7 h-80 rounded-[30px] liquid-glass" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-5 h-72 rounded-[30px] liquid-glass" />
+        <div className="lg:col-span-4 h-72 rounded-[30px] liquid-glass" />
+        <div className="lg:col-span-3 h-72 rounded-[30px] liquid-glass" />
       </div>
     </div>
   );
@@ -378,7 +381,6 @@ export default function Dashboard() {
     return { total, paidFull, paidDp, uncontracted, totalDeal, totalDp, securedRate };
   }, [vendors]);
 
-  // Overall readiness weighted across modules that have items
   const readiness = useMemo(() => {
     const scores: number[] = [];
     if (taskMetrics.total > 0) scores.push(taskMetrics.completionRate);
@@ -397,7 +399,6 @@ export default function Dashboard() {
     };
   }, [taskMetrics, vendorMetrics, seserahanMetrics, guestMetrics]);
 
-  // Wedding countdown
   const countdown = useMemo(() => {
     if (!settings.wedding_date) return null;
     const today = new Date();
@@ -424,20 +425,20 @@ export default function Dashboard() {
 
     if (diff < 0) {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-danger-tint text-danger-ink border border-danger/35">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-danger-tint text-danger-ink border border-danger/35">
           Lewat • {dateLabel}
         </span>
       );
     }
     if (diff <= 7) {
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-warning-tint text-warning-ink border border-warning/45">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-warning-tint text-warning-ink border border-warning/45">
           {diff === 0 ? 'Hari ini' : `${diff}h lagi`} • {dateLabel}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-200 text-ink-muted border border-neutral-300">
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/75 text-ink-muted border border-neutral-300/80">
         {dateLabel}
       </span>
     );
@@ -451,9 +452,9 @@ export default function Dashboard() {
     shouldReduceMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 10 },
+          initial: { opacity: 0, y: 12 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] as const },
+          transition: { duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
 
   const budgetProgressColor =
@@ -463,32 +464,53 @@ export default function Dashboard() {
       ? 'bg-warning'
       : 'bg-primary';
 
-  return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-6">
-      {/* Hero Editorial Banner */}
-      <motion.section
-        {...motionProps(0)}
-        className="relative overflow-hidden rounded-2xl border border-neutral-300 bg-gradient-to-br from-neutral-100 via-neutral-200/70 to-primary-tint/70 p-6 sm:p-7 shadow-[0_1px_2px_rgba(36,41,39,0.04),0_12px_32px_-16px_rgba(30,71,44,0.12)]"
-      >
-        {/* Decorative subtle botanical ring watermark */}
-        <div
-          className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-neutral-300/80 opacity-80"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -right-4 -top-4 h-36 w-36 rounded-full border border-accent/40 opacity-75"
-          aria-hidden="true"
-        />
+  const attendingShare =
+    guestMetrics.totalInvited > 0
+      ? Math.round((guestMetrics.attendingCount / guestMetrics.totalInvited) * 100)
+      : 0;
+  const pendingShare =
+    guestMetrics.totalInvited > 0
+      ? Math.round((guestMetrics.pendingCount / guestMetrics.totalInvited) * 100)
+      : 0;
+  const declinedShare = Math.max(0, 100 - attendingShare - pendingShare);
 
-        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-300 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary-dark">
+  return (
+    <div className="max-w-7xl mx-auto space-y-5">
+      {/* Row 1: Editorial Couple Masthead + Orbital Readiness Lens */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Couple Masthead Plaque */}
+        <motion.section
+          {...motionProps(0)}
+          className="lg:col-span-7 liquid-glass-primary rounded-[30px] p-6 sm:p-8 flex flex-col justify-between gap-6 overflow-hidden"
+        >
+          {/* Architectural monogram contour rings */}
+          <div
+            className="pointer-events-none absolute -right-14 -top-14 h-64 w-64 rounded-full border border-primary-border/60"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -right-4 -top-4 h-44 w-44 rounded-full border border-accent-border/75"
+            aria-hidden="true"
+          />
+
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/75 backdrop-blur-xs border border-white text-[11px] font-semibold uppercase tracking-[0.16em] text-primary-dark shadow-2xs">
               <Heart size={11} className="text-primary fill-primary" aria-hidden="true" />
-              <span>Atelier Rencana Pernikahan</span>
+              <span>Atelier Pernikahan</span>
             </div>
 
-            <CoupleHeading name={settings.couple_name} />
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              className="liquid-btn-glass inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium"
+            >
+              <Settings size={13} className="text-ink-muted" aria-hidden="true" />
+              <span>Atur Tanggal &amp; Nama</span>
+            </button>
+          </div>
 
+          <div className="relative space-y-2.5">
+            <CoupleHeading name={settings.couple_name} />
             <p className="text-sm text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar size={14} className="text-accent-ink" aria-hidden="true" />
@@ -498,378 +520,78 @@ export default function Dashboard() {
                 <>
                   <span className="text-neutral-300" aria-hidden="true">•</span>
                   <span>
-                    {taskMetrics.done} dari {taskMetrics.total} tugas selesai
+                    {taskMetrics.done} dari {taskMetrics.total} tugas tuntas
                   </span>
                 </>
               )}
             </p>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-3 shrink-0">
-            {/* Countdown Card */}
-            <div className="flex-1 sm:flex-initial min-w-[190px] rounded-xl bg-neutral-100/95 backdrop-blur-xs border border-neutral-300 px-4 py-3 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
-                  Menuju Hari H
-                </p>
-                {countdown === null ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowSettings(true)}
-                    className="mt-0.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline"
-                  >
-                    Atur tanggal →
-                  </button>
-                ) : countdown.days > 0 ? (
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span className="font-editorial text-3xl font-semibold text-neutral-800 tabular-nums">
-                      {countdown.days}
-                    </span>
-                    <span className="text-xs font-medium text-ink-muted">hari lagi</span>
-                  </div>
-                ) : countdown.days === 0 ? (
-                  <p className="font-editorial text-lg font-semibold text-primary mt-0.5">
-                    Hari Bahagia Tiba!
-                  </p>
-                ) : (
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span className="font-editorial text-2xl font-semibold text-primary-dark tabular-nums">
-                      +{Math.abs(countdown.days)}
-                    </span>
-                    <span className="text-xs font-medium text-ink-muted">hari berlalu</span>
-                  </div>
-                )}
-              </div>
-              <div className="h-10 w-10 rounded-xl bg-accent-tint border border-accent-border flex items-center justify-center text-accent-ink shrink-0">
-                <Sparkles size={18} strokeWidth={1.8} className="text-accent" aria-hidden="true" />
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowSettings(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-neutral-100 border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 hover:border-primary/40 transition-colors shadow-2xs"
-            >
-              <Settings size={16} strokeWidth={1.8} className="text-ink-muted" aria-hidden="true" />
-              <span>Pengaturan</span>
-            </button>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* Primary Bento KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* KPI 1: Anggaran */}
-        <motion.div
-          {...motionProps(0.05)}
-          className="wedding-card wedding-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-primary-tint border border-primary-border flex items-center justify-center text-primary">
-                <Wallet size={17} strokeWidth={1.8} aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
-                  Total Anggaran
-                </p>
-                <p className="text-xs text-ink-muted">
-                  Terpakai {budgetMetrics.percentage}%
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/budget"
-              aria-label="Buka halaman anggaran"
-              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
-            >
-              <ArrowUpRight size={15} />
-            </Link>
-          </div>
-
-          <div>
-            <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
-              {formatCurrency(budgetMetrics.totalEstimated)}
-            </p>
-            <div className="mt-2.5 h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${budgetProgressColor}`}
-                style={{ width: `${Math.min(100, budgetMetrics.percentage)}%` }}
-              />
-            </div>
-            <p className="text-xs text-ink-muted mt-2 flex items-center justify-between tabular-nums">
-              <span>Sisa anggaran</span>
-              <span className={`font-semibold ${budgetMetrics.remaining < 0 ? 'text-danger-ink' : 'text-primary-dark'}`}>
-                {formatCurrency(budgetMetrics.remaining)}
-              </span>
-            </p>
-          </div>
-        </motion.div>
-
-        {/* KPI 2: Tabungan */}
-        <motion.div
-          {...motionProps(0.1)}
-          className="wedding-card wedding-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-success-tint border border-success/30 flex items-center justify-center text-primary">
-                <PiggyBank size={17} strokeWidth={1.8} aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
-                  Tabungan Terkumpul
-                </p>
-                <p className="text-xs text-ink-muted">
-                  {savingsItems.length} transaksi masuk
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/savings"
-              aria-label="Buka halaman tabungan"
-              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
-            >
-              <ArrowUpRight size={15} />
-            </Link>
-          </div>
-
-          <div>
-            <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
-              {formatCurrency(savingsMetrics.totalSaved)}
-            </p>
-            <div className="mt-2.5 h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-success transition-all duration-500"
-                style={{ width: `${savingsMetrics.coverageVsBudget}%` }}
-              />
-            </div>
-            <p className="text-xs text-ink-muted mt-2 flex items-center justify-between tabular-nums">
-              <span>Tutup anggaran</span>
-              <span className="font-semibold text-primary-dark">
-                {savingsMetrics.coverageVsBudget}%
-              </span>
-            </p>
-          </div>
-        </motion.div>
-
-        {/* KPI 3: Tamu Undangan */}
-        <motion.div
-          {...motionProps(0.15)}
-          className="wedding-card wedding-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-secondary-tint border border-secondary-border flex items-center justify-center text-secondary">
-                <Users size={17} strokeWidth={1.8} aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
-                  Konfirmasi Tamu
-                </p>
-                <p className="text-xs text-ink-muted">
-                  {guestMetrics.totalInvited} undangan ({guestMetrics.totalPax} pax)
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/guests"
-              aria-label="Buka halaman tamu"
-              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
-            >
-              <ArrowUpRight size={15} />
-            </Link>
-          </div>
-
-          <div>
-            <div className="flex items-baseline gap-2">
-              <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
-                {guestMetrics.attendingPax} pax
-              </p>
-              <span className="text-xs font-medium text-primary-dark">terkonfirmasi hadir</span>
-            </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-success-tint text-success-ink">
-                Hadir: {guestMetrics.attendingCount}
-              </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-200 text-ink-muted border border-neutral-300">
-                Menunggu: {guestMetrics.pendingCount}
-              </span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* KPI 4: Vendor & Seserahan */}
-        <motion.div
-          {...motionProps(0.2)}
-          className="wedding-card wedding-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-accent-tint border border-accent-border flex items-center justify-center text-accent-ink">
-                <Store size={17} strokeWidth={1.8} aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.11em] text-ink-subtle">
-                  Vendor &amp; Seserahan
-                </p>
-                <p className="text-xs text-ink-muted">
-                  {vendorMetrics.total} vendor terdaftar
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/vendors"
-              aria-label="Buka halaman vendor"
-              className="p-1.5 rounded-lg text-ink-subtle hover:bg-neutral-200 hover:text-neutral-800 transition-colors"
-            >
-              <ArrowUpRight size={15} />
-            </Link>
-          </div>
-
-          <div>
-            <div className="flex items-baseline gap-2">
-              <p className="text-xl sm:text-[22px] font-bold text-neutral-800 tabular-nums tracking-tight">
-                {vendorMetrics.paidFull + vendorMetrics.paidDp}/{vendorMetrics.total}
-              </p>
-              <span className="text-xs text-ink-muted">vendor sudah DP/Lunas</span>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-xs pt-2 border-t border-neutral-300/70">
-              <span className="text-ink-muted inline-flex items-center gap-1.5">
-                <Gift size={13} className="text-accent-ink" aria-hidden="true" />
-                Seserahan dibeli
-              </span>
-              <span className="font-semibold text-neutral-800 tabular-nums">
-                {seserahanMetrics.bought}/{seserahanMetrics.total}
-              </span>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Analytics & Readiness Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Budget Breakdown Chart */}
-        <motion.section
-          {...motionProps(0.24)}
-          className="lg:col-span-7 wedding-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          {/* Embedded Countdown Glass Ribbon */}
+          <div className="relative liquid-glass-accent rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-neutral-800 flex items-center gap-2">
-                <TrendingUp size={17} className="text-primary" aria-hidden="true" />
-                Estimasi vs Realisasi Anggaran
-              </h2>
-              <p className="text-xs text-ink-muted mt-0.5">
-                Perbandingan alokasi biaya per kategori utama
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-ink">
+                Menuju Hari H
               </p>
+              {countdown === null ? (
+                <button
+                  type="button"
+                  onClick={() => setShowSettings(true)}
+                  className="mt-1 text-sm font-semibold text-primary hover:text-primary-dark hover:underline"
+                >
+                  Pilih tanggal pernikahan →
+                </button>
+              ) : countdown.days > 0 ? (
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="font-editorial text-4xl font-semibold text-neutral-800 tabular-nums leading-none">
+                    {countdown.days}
+                  </span>
+                  <span className="font-serif-accent italic text-base text-ink-muted">
+                    hari lagi menuju pelaminan
+                  </span>
+                </div>
+              ) : countdown.days === 0 ? (
+                <p className="font-editorial text-2xl font-semibold text-primary mt-0.5">
+                  Hari Bahagia Tiba!
+                </p>
+              ) : (
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="font-editorial text-3xl font-semibold text-primary-dark tabular-nums leading-none">
+                    +{Math.abs(countdown.days)}
+                  </span>
+                  <span className="font-serif-accent italic text-base text-ink-muted">
+                    hari setelah hari bahagia
+                  </span>
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-4 text-xs text-ink-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-xs bg-secondary" aria-hidden="true" />
-                Estimasi
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-xs bg-primary" aria-hidden="true" />
-                Realisasi
-              </span>
-            </div>
-          </div>
 
-          {budgetMetrics.byCategory.length === 0 ? (
-            <div className="flex-1 min-h-[240px] rounded-xl bg-neutral-200 border border-dashed border-neutral-300 flex flex-col items-center justify-center text-center p-6">
-              <Wallet size={24} className="text-primary mb-2" aria-hidden="true" />
-              <p className="text-sm font-medium text-neutral-800">Belum ada pos anggaran</p>
-              <p className="text-xs text-ink-muted mt-1 max-w-xs">
-                Tambahkan item anggaran untuk melihat grafik perbandingan estimasi dan realisasi biaya.
-              </p>
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-ink-subtle font-medium">
+                  Komitmen Vendor
+                </p>
+                <p className="text-sm font-semibold text-neutral-800 tabular-nums mt-0.5">
+                  {vendorMetrics.paidFull + vendorMetrics.paidDp} / {vendorMetrics.total} diamankan
+                </p>
+              </div>
               <Link
-                to="/budget"
-                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors"
+                to="/timeline"
+                aria-label="Lihat timeline persiapan"
+                className="h-9 w-9 rounded-full liquid-btn-glass flex items-center justify-center text-primary-dark"
               >
-                Kelola Anggaran
+                <ArrowUpRight size={16} />
               </Link>
             </div>
-          ) : (
-            <div className="h-[260px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={budgetMetrics.byCategory}
-                  margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
-                  barGap={6}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#DCE4E0" vertical={false} />
-                  <XAxis
-                    dataKey="category"
-                    tick={{ fill: '#4F5955', fontSize: 11 }}
-                    axisLine={{ stroke: '#DCE4E0' }}
-                    tickLine={false}
-                    interval={0}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => formatCompactIDR(Number(v))}
-                    tick={{ fill: '#5F6A65', fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={64}
-                  />
-                  <Tooltip
-                    cursor={{ fill: '#F5F7F6' }}
-                    content={({ active, payload, label }) => {
-                      if (!active || !payload?.length) return null;
-                      return (
-                        <div className="rounded-xl bg-white border border-[#DCE4E0] px-3.5 py-2.5 shadow-lg text-xs">
-                          <p className="font-semibold text-[#242927] mb-1.5">{label}</p>
-                          {payload.map((entry) => (
-                            <div
-                              key={String(entry.dataKey)}
-                              className="flex items-center justify-between gap-4 py-0.5 tabular-nums"
-                            >
-                              <span className="text-[#4F5955] capitalize">{entry.name}</span>
-                              <span className="font-semibold text-[#242927]">
-                                {formatCurrency(Number(entry.value || 0))}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    }}
-                  />
-                  <Bar
-                    dataKey="estimasi"
-                    name="Estimasi"
-                    fill="#435C8A"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={28}
-                  />
-                  <Bar
-                    dataKey="realisasi"
-                    name="Realisasi"
-                    fill="#2F6A43"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={28}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          </div>
         </motion.section>
 
-        {/* Overall Readiness & Module Progress */}
+        {/* Readiness Orbital Plaque */}
         <motion.section
-          {...motionProps(0.28)}
-          className="lg:col-span-5 wedding-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5"
+          {...motionProps(0.06)}
+          className="lg:col-span-5 liquid-glass rounded-[30px] p-6 sm:p-7 flex flex-col justify-between gap-5"
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-semibold text-neutral-800">Progres Keseluruhan</h2>
-              <p className="text-xs text-ink-muted mt-0.5">
-                Gabungan kesiapan tugas, vendor, seserahan &amp; RSVP
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-5 bg-neutral-200 rounded-xl border border-neutral-300 p-4">
+          <div className="flex items-center gap-5">
             <div className="relative h-24 w-24 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -878,8 +600,8 @@ export default function Dashboard() {
                     dataKey="value"
                     cx="50%"
                     cy="50%"
-                    innerRadius={31}
-                    outerRadius={42}
+                    innerRadius={32}
+                    outerRadius={43}
                     startAngle={90}
                     endAngle={-270}
                     stroke="none"
@@ -890,30 +612,33 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="font-editorial text-xl font-semibold text-neutral-800 tabular-nums leading-none">
+                <span className="font-editorial text-2xl font-semibold text-neutral-800 tabular-nums leading-none">
                   {readiness.score}%
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-ink-subtle mt-0.5">
+                <span className="text-[9px] uppercase tracking-[0.14em] text-ink-subtle mt-1 font-semibold">
                   Siap
                 </span>
               </div>
             </div>
 
-            <div className="space-y-1.5 min-w-0">
-              <p className="text-sm font-semibold text-neutral-800">
-                {readiness.score >= 80
-                  ? 'Hampir siap menuju pelaminan!'
-                  : readiness.score >= 45
-                  ? 'Persiapan berjalan di jalur yang tepat'
-                  : 'Langkah awal yang indah bersama'}
+            <div className="min-w-0 space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                Indeks Kesiapan
               </p>
-              <p className="text-xs text-ink-muted leading-relaxed">
-                Pantau setiap modul persiapan di bawah untuk menuntaskan detail hari H.
+              <h2 className="font-editorial text-xl font-semibold text-neutral-800 leading-snug">
+                {readiness.score >= 80
+                  ? 'Hampir siap menuju pelaminan'
+                  : readiness.score >= 45
+                  ? 'Berjalan di jalur yang tepat'
+                  : 'Langkah awal yang indah'}
+              </h2>
+              <p className="text-xs text-ink-muted">
+                Akumulasi tugas, vendor, seserahan &amp; RSVP
               </p>
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="border-t border-neutral-300/60 pt-4 space-y-2.5">
             {[
               {
                 to: '/timeline',
@@ -947,7 +672,7 @@ export default function Dashboard() {
               <Link
                 key={row.to}
                 to={row.to}
-                className="group block rounded-xl p-2.5 -mx-2.5 hover:bg-neutral-200 transition-colors"
+                className="group block rounded-2xl px-3 py-2 -mx-2 hover:bg-white/65 transition-colors"
               >
                 <div className="flex items-center justify-between text-xs mb-1.5">
                   <span className="font-medium text-neutral-800 group-hover:text-primary-dark transition-colors">
@@ -955,7 +680,7 @@ export default function Dashboard() {
                   </span>
                   <span className="text-ink-muted tabular-nums">{row.stat}</span>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-neutral-300/60 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${row.color}`}
                     style={{ width: `${row.pct}%` }}
@@ -967,146 +692,469 @@ export default function Dashboard() {
         </motion.section>
       </div>
 
-      {/* Actionable Workspace Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Tasks in Progress & Upcoming */}
+      {/* Row 2: Unified Financial Atelier Stack + Category Allocation Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Financial Atelier Stack (Anggaran + Tabungan in one narrative) */}
         <motion.section
-          {...motionProps(0.32)}
-          className="lg:col-span-7 wedding-card rounded-2xl p-5 sm:p-6"
+          {...motionProps(0.12)}
+          className="lg:col-span-5 liquid-glass rounded-[30px] p-6 sm:p-7 flex flex-col justify-between gap-6"
         >
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-primary-tint border border-primary-border flex items-center justify-center text-primary">
-                <ListChecks size={16} strokeWidth={1.9} aria-hidden="true" />
+          {/* Budget Block */}
+          <div className="space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-full bg-primary-tint border border-primary-border flex items-center justify-center text-primary">
+                  <Wallet size={16} strokeWidth={1.9} aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Anggaran Pernikahan
+                  </p>
+                  <p className="text-xs text-ink-muted">Realisasi {budgetMetrics.percentage}%</p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-semibold text-neutral-800">
-                  Tugas Prioritas &amp; Berjalan
-                </h2>
-                <p className="text-xs text-ink-muted">
-                  {taskMetrics.inProgress} sedang dikerjakan • {taskMetrics.todo} menunggu
+              <Link
+                to="/budget"
+                className="liquid-btn-glass inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-primary-dark"
+              >
+                <span>Kelola</span>
+                <ArrowUpRight size={13} />
+              </Link>
+            </div>
+
+            <p className="font-editorial text-3xl font-semibold text-neutral-800 tabular-nums tracking-tight">
+              {formatCurrency(budgetMetrics.totalEstimated)}
+            </p>
+
+            <div className="h-2 w-full rounded-full bg-neutral-300/60 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${budgetProgressColor}`}
+                style={{ width: `${Math.min(100, budgetMetrics.percentage)}%` }}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="liquid-subglass rounded-2xl px-3.5 py-2.5">
+                <p className="text-[11px] text-ink-subtle">Sudah Terpakai</p>
+                <p className="text-sm font-semibold text-neutral-800 tabular-nums mt-0.5">
+                  {formatCurrency(budgetMetrics.totalActual)}
+                </p>
+              </div>
+              <div className="liquid-subglass rounded-2xl px-3.5 py-2.5">
+                <p className="text-[11px] text-ink-subtle">Sisa Anggaran</p>
+                <p
+                  className={`text-sm font-semibold tabular-nums mt-0.5 ${
+                    budgetMetrics.remaining < 0 ? 'text-danger-ink' : 'text-primary-dark'
+                  }`}
+                >
+                  {formatCurrency(budgetMetrics.remaining)}
                 </p>
               </div>
             </div>
-            <Link
-              to="/timeline"
-              className="text-xs font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1"
-            >
-              Semua tugas
-              <ArrowUpRight size={14} />
-            </Link>
           </div>
 
-          {taskMetrics.priorityList.length === 0 ? (
-            <div className="rounded-xl bg-neutral-200 border border-dashed border-neutral-300 p-8 text-center">
-              <CheckCircle2 size={24} className="mx-auto text-success mb-2" aria-hidden="true" />
-              <p className="text-sm font-medium text-neutral-800">Semua tugas sudah tuntas!</p>
-              <p className="text-xs text-ink-muted mt-1">
-                Tambahkan milestone baru di Timeline jika masih ada hal yang perlu dipersiapkan.
-              </p>
+          {/* Hairline Divider */}
+          <div className="border-t border-neutral-300/65" />
+
+          {/* Savings Block */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-full bg-success-tint border border-success/30 flex items-center justify-center text-primary">
+                  <PiggyBank size={16} strokeWidth={1.9} aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Tabungan Terkumpul
+                  </p>
+                  <p className="text-xs text-ink-muted">{savingsItems.length} transaksi masuk</p>
+                </div>
+              </div>
+              <Link
+                to="/savings"
+                className="liquid-btn-glass inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-primary-dark"
+              >
+                <span>Catat</span>
+                <ArrowUpRight size={13} />
+              </Link>
             </div>
-          ) : (
-            <ul className="space-y-2">
-              {taskMetrics.priorityList.map((task) => {
-                const isUpdating = updatingTaskId === task.id;
-                return (
-                  <li
-                    key={task.id}
-                    className="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-neutral-200/70 border border-neutral-300/70 hover:border-primary/40 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <button
-                        type="button"
-                        disabled={isUpdating}
-                        onClick={() => handleToggleTaskDone(task)}
-                        aria-label={`Tandai tugas "${task.title}" selesai`}
-                        className="shrink-0 text-ink-subtle hover:text-primary transition-colors disabled:opacity-50"
-                      >
-                        {task.status === 'in_progress' ? (
-                          <Clock size={17} className="text-accent-ink" />
-                        ) : (
-                          <Circle size={17} />
-                        )}
-                      </button>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-neutral-800 truncate">{task.title}</p>
-                        <p className="text-[11px] text-ink-subtle">
-                          {task.status === 'in_progress' ? 'Sedang dikerjakan' : 'Belum dimulai'}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="shrink-0">{getDueBadge(task.due_date)}</div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="font-editorial text-2xl font-semibold text-neutral-800 tabular-nums tracking-tight">
+                {formatCurrency(savingsMetrics.totalSaved)}
+              </p>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-tint text-success-ink tabular-nums">
+                {savingsMetrics.coverageVsBudget}% tutup anggaran
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full rounded-full bg-neutral-300/60 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-success transition-all duration-500"
+                style={{ width: `${savingsMetrics.coverageVsBudget}%` }}
+              />
+            </div>
+          </div>
         </motion.section>
 
-        {/* Financial & Quick Actions */}
+        {/* Budget Category Chart */}
         <motion.section
-          {...motionProps(0.36)}
-          className="lg:col-span-5 space-y-5"
+          {...motionProps(0.18)}
+          className="lg:col-span-7 liquid-glass rounded-[30px] p-6 sm:p-7 flex flex-col justify-between"
         >
-          {/* Vendor Commitment Summary */}
-          <div className="wedding-card rounded-2xl p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-neutral-800">Ringkasan Komitmen Vendor</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 className="font-editorial text-xl font-semibold text-neutral-800 flex items-center gap-2">
+                <TrendingUp size={17} className="text-primary" aria-hidden="true" />
+                Alokasi &amp; Realisasi Anggaran
+              </h2>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Perbandingan estimasi dan biaya aktual per kategori utama
+              </p>
+            </div>
+            <div className="liquid-segment-track px-3 py-1.5 gap-4 text-xs text-ink-muted">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="h-2.5 w-2.5 rounded-full bg-secondary" aria-hidden="true" />
+                Estimasi
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />
+                Realisasi
+              </span>
+            </div>
+          </div>
+
+          {budgetMetrics.byCategory.length === 0 ? (
+            <div className="flex-1 min-h-[260px] rounded-2xl liquid-subglass border-dashed flex flex-col items-center justify-center text-center p-6">
+              <Wallet size={24} className="text-primary mb-2" aria-hidden="true" />
+              <p className="text-sm font-medium text-neutral-800">Belum ada pos anggaran</p>
+              <p className="text-xs text-ink-muted mt-1 max-w-xs">
+                Tambahkan item anggaran untuk melihat grafik perbandingan estimasi dan realisasi biaya.
+              </p>
               <Link
-                to="/vendors"
+                to="/budget"
+                className="liquid-btn-primary mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium"
+              >
+                Kelola Anggaran
+              </Link>
+            </div>
+          ) : (
+            <div className="h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={budgetMetrics.byCategory}
+                  margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
+                  barGap={6}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(220, 228, 224, 0.7)" vertical={false} />
+                  <XAxis
+                    dataKey="category"
+                    tick={{ fill: '#4F5955', fontSize: 11 }}
+                    axisLine={{ stroke: '#DCE4E0' }}
+                    tickLine={false}
+                    interval={0}
+                  />
+                  <YAxis
+                    tickFormatter={(v) => formatCompactIDR(Number(v))}
+                    tick={{ fill: '#5F6A65', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={64}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(239, 246, 241, 0.55)' }}
+                    content={({ active, payload, label }) => {
+                      if (!active || !payload?.length) return null;
+                      return (
+                        <div className="liquid-glass-sheet rounded-2xl px-3.5 py-2.5 text-xs">
+                          <p className="font-semibold text-neutral-800 mb-1.5">{label}</p>
+                          {payload.map((entry) => (
+                            <div
+                              key={String(entry.dataKey)}
+                              className="flex items-center justify-between gap-4 py-0.5 tabular-nums"
+                            >
+                              <span className="text-ink-muted capitalize">{entry.name}</span>
+                              <span className="font-semibold text-neutral-800">
+                                {formatCurrency(Number(entry.value || 0))}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    }}
+                  />
+                  <Bar
+                    dataKey="estimasi"
+                    name="Estimasi"
+                    fill="#435C8A"
+                    radius={[8, 8, 3, 3]}
+                    maxBarSize={28}
+                  />
+                  <Bar
+                    dataKey="realisasi"
+                    name="Realisasi"
+                    fill="#2F6A43"
+                    radius={[8, 8, 3, 3]}
+                    maxBarSize={28}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </motion.section>
+      </div>
+
+      {/* Row 3: Asymmetric Operations Trio (Tasks 5 / Guests+Seserahan 4 / Vendor+Shortcuts 3) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Priority Tasks */}
+        <motion.section
+          {...motionProps(0.24)}
+          className="lg:col-span-5 liquid-glass rounded-[30px] p-6 flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-full bg-primary-tint border border-primary-border flex items-center justify-center text-primary">
+                  <ListChecks size={16} strokeWidth={1.9} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-editorial text-lg font-semibold text-neutral-800">
+                    Tugas Prioritas
+                  </h2>
+                  <p className="text-xs text-ink-muted">
+                    {taskMetrics.inProgress} berjalan • {taskMetrics.todo} menunggu
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/timeline"
                 className="text-xs font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-1"
               >
-                Detail
+                Semua
                 <ArrowUpRight size={14} />
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-neutral-200 border border-neutral-300 p-3.5">
-                <p className="text-[11px] font-medium text-ink-subtle">Total Nilai Deal</p>
-                <p className="text-sm sm:text-base font-bold text-neutral-800 tabular-nums mt-1">
+            {taskMetrics.priorityList.length === 0 ? (
+              <div className="liquid-subglass rounded-2xl p-8 text-center">
+                <CheckCircle2 size={24} className="mx-auto text-success mb-2" aria-hidden="true" />
+                <p className="text-sm font-medium text-neutral-800">Semua tugas sudah tuntas!</p>
+                <p className="text-xs text-ink-muted mt-1">
+                  Tambahkan milestone baru di Timeline jika ada detail tambahan.
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {taskMetrics.priorityList.map((task) => {
+                  const isUpdating = updatingTaskId === task.id;
+                  return (
+                    <li
+                      key={task.id}
+                      className="liquid-subglass flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-2xl hover:bg-white/80 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => handleToggleTaskDone(task)}
+                          aria-label={`Tandai tugas "${task.title}" selesai`}
+                          className="shrink-0 text-ink-subtle hover:text-primary transition-colors disabled:opacity-50"
+                        >
+                          {task.status === 'in_progress' ? (
+                            <Clock size={17} className="text-accent-ink" />
+                          ) : (
+                            <Circle size={17} />
+                          )}
+                        </button>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-neutral-800 truncate">{task.title}</p>
+                          <p className="text-[11px] text-ink-subtle">
+                            {task.status === 'in_progress' ? 'Sedang dikerjakan' : 'Belum dimulai'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="shrink-0">{getDueBadge(task.due_date)}</div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </motion.section>
+
+        {/* Guests & Seserahan Curation */}
+        <motion.section
+          {...motionProps(0.28)}
+          className="lg:col-span-4 liquid-glass-secondary rounded-[30px] p-6 flex flex-col justify-between gap-5"
+        >
+          {/* Guest RSVP */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-full bg-white/80 border border-secondary-border flex items-center justify-center text-secondary">
+                  <Users size={16} strokeWidth={1.9} aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    RSVP Tamu
+                  </p>
+                  <p className="text-xs text-ink-muted">
+                    {guestMetrics.totalInvited} undangan ({guestMetrics.totalPax} pax)
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/guests"
+                aria-label="Buka halaman tamu"
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-secondary"
+              >
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+
+            <div className="flex items-baseline gap-2">
+              <span className="font-editorial text-3xl font-semibold text-neutral-800 tabular-nums">
+                {guestMetrics.attendingPax}
+              </span>
+              <span className="text-xs font-medium text-primary-dark">pax terkonfirmasi hadir</span>
+            </div>
+
+            {/* Proportional RSVP Bar */}
+            <div className="h-2 w-full rounded-full bg-white/70 overflow-hidden flex">
+              {attendingShare > 0 && (
+                <div className="bg-success h-full" style={{ width: `${attendingShare}%` }} />
+              )}
+              {pendingShare > 0 && (
+                <div className="bg-warning h-full" style={{ width: `${pendingShare}%` }} />
+              )}
+              {declinedShare > 0 && (
+                <div className="bg-danger/70 h-full" style={{ width: `${declinedShare}%` }} />
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-success-tint text-success-ink">
+                Hadir: {guestMetrics.attendingCount}
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/75 text-ink-muted border border-neutral-300/70">
+                Menunggu: {guestMetrics.pendingCount}
+              </span>
+            </div>
+          </div>
+
+          <div className="border-t border-secondary-border/50" />
+
+          {/* Seserahan */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="h-9 w-9 rounded-full bg-accent-tint border border-accent-border flex items-center justify-center text-accent-ink">
+                  <Gift size={16} strokeWidth={1.9} aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Kurasi Seserahan
+                  </p>
+                  <p className="text-xs text-ink-muted tabular-nums">
+                    Nilai {formatCurrency(seserahanMetrics.totalValue)}
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/seserahan"
+                aria-label="Buka halaman seserahan"
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-accent-ink"
+              >
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+
+            <div className="flex items-baseline justify-between">
+              <p className="font-editorial text-2xl font-semibold text-neutral-800 tabular-nums">
+                {seserahanMetrics.bought}/{seserahanMetrics.total}{' '}
+                <span className="font-sans text-xs font-normal text-ink-muted">item dibeli</span>
+              </p>
+              <span className="text-xs font-semibold text-accent-ink tabular-nums">
+                {seserahanMetrics.boughtRate}%
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full rounded-full bg-white/70 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-accent transition-all duration-500"
+                style={{ width: `${seserahanMetrics.boughtRate}%` }}
+              />
+            </div>
+          </div>
+        </motion.section>
+
+        {/* Vendor Commitment + Quick Actions */}
+        <motion.section
+          {...motionProps(0.32)}
+          className="lg:col-span-3 liquid-glass rounded-[30px] p-6 flex flex-col justify-between gap-5"
+        >
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Store size={16} className="text-primary" aria-hidden="true" />
+                <h2 className="font-editorial text-lg font-semibold text-neutral-800">Vendor</h2>
+              </div>
+              <Link
+                to="/vendors"
+                className="text-xs font-semibold text-primary hover:text-primary-dark inline-flex items-center gap-0.5"
+              >
+                Detail
+                <ArrowUpRight size={13} />
+              </Link>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="liquid-subglass rounded-2xl p-3.5">
+                <p className="text-[11px] text-ink-subtle">Total Nilai Deal</p>
+                <p className="text-base font-bold text-neutral-800 tabular-nums mt-0.5">
                   {formatCurrency(vendorMetrics.totalDeal)}
                 </p>
               </div>
-              <div className="rounded-xl bg-success-tint border border-success/30 p-3.5">
-                <p className="text-[11px] font-medium text-primary-dark">Total DP Terbayar</p>
-                <p className="text-sm sm:text-base font-bold text-neutral-800 tabular-nums mt-1">
+              <div className="rounded-2xl bg-success-tint/80 border border-success/25 p-3.5">
+                <p className="text-[11px] text-primary-dark font-medium">Total DP Terbayar</p>
+                <p className="text-base font-bold text-neutral-800 tabular-nums mt-0.5">
                   {formatCurrency(vendorMetrics.totalDp)}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-success-tint text-success-ink">
+            <div className="flex flex-wrap gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-success-tint text-success-ink">
                 <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                 Lunas: {vendorMetrics.paidFull}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-tint text-warning-ink">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-warning-tint text-warning-ink">
                 <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-hidden="true" />
-                Sudah DP: {vendorMetrics.paidDp}
+                DP: {vendorMetrics.paidDp}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-200 text-ink-muted border border-neutral-300">
-                Belum Kontrak: {vendorMetrics.uncontracted}
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/75 text-ink-muted border border-neutral-300/70">
+                Belum: {vendorMetrics.uncontracted}
               </span>
             </div>
           </div>
 
-          {/* Quick Actions */}
-          <div className="wedding-card rounded-2xl p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-neutral-800 mb-3">Aksi Cepat</h2>
-            <div className="grid grid-cols-2 gap-2.5">
+          <div className="border-t border-neutral-300/60 pt-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle mb-2.5">
+              Aksi Cepat
+            </p>
+            <div className="grid grid-cols-2 gap-2">
               {[
-                { to: '/budget', label: 'Catat Anggaran', icon: Wallet },
-                { to: '/savings', label: 'Tambah Tabungan', icon: PiggyBank },
-                { to: '/guests', label: 'Update Tamu', icon: Users },
-                { to: '/seserahan', label: 'Cek Seserahan', icon: Gift },
+                { to: '/budget', label: 'Anggaran', icon: Wallet },
+                { to: '/savings', label: 'Tabungan', icon: PiggyBank },
+                { to: '/guests', label: 'Tamu', icon: Users },
+                { to: '/seserahan', label: 'Seserahan', icon: Gift },
               ].map((action) => (
                 <Link
                   key={action.to}
                   to={action.to}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-neutral-200/70 border border-neutral-300 text-xs font-medium text-neutral-800 hover:bg-primary-tint hover:border-primary-border hover:text-primary-dark transition-colors"
+                  className="liquid-btn-glass flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium text-neutral-800"
                 >
-                  <action.icon size={15} className="text-primary shrink-0" aria-hidden="true" />
+                  <action.icon size={13} className="text-primary shrink-0" aria-hidden="true" />
                   <span className="truncate">{action.label}</span>
                 </Link>
               ))}
@@ -1118,19 +1166,19 @@ export default function Dashboard() {
       {/* Settings Modal */}
       {showSettings && (
         <div
-          className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wedding-settings-title"
           onClick={() => setShowSettings(false)}
         >
           <div
-            className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-5"
+            className="liquid-glass-sheet rounded-[28px] w-full max-w-md p-6 sm:p-7 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div>
-                <h2 id="wedding-settings-title" className="font-editorial text-xl font-semibold text-neutral-800">
+                <h2 id="wedding-settings-title" className="font-editorial text-2xl font-semibold text-neutral-800">
                   Pengaturan Pernikahan
                 </h2>
                 <p className="text-xs text-ink-muted mt-0.5">
@@ -1141,15 +1189,15 @@ export default function Dashboard() {
                 type="button"
                 onClick={() => setShowSettings(false)}
                 aria-label="Tutup modal pengaturan"
-                className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors"
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-subtle hover:text-neutral-800"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
             <form onSubmit={handleSaveSettings} className="space-y-4">
               <div>
-                <label htmlFor="couple_name" className="block text-sm font-medium text-neutral-800 mb-1.5">
+                <label htmlFor="couple_name" className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">
                   Nama Pasangan
                 </label>
                 <input
@@ -1158,12 +1206,12 @@ export default function Dashboard() {
                   value={settingsForm.couple_name}
                   onChange={(e) => setSettingsForm({ ...settingsForm, couple_name: e.target.value })}
                   placeholder="Contoh: Raka & Nadya"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/50 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition"
+                  className="liquid-input w-full px-4 py-2.5 rounded-2xl text-sm placeholder-ink-subtle"
                 />
               </div>
 
               <div>
-                <label htmlFor="wedding_date" className="block text-sm font-medium text-neutral-800 mb-1.5">
+                <label htmlFor="wedding_date" className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">
                   Tanggal Pernikahan
                 </label>
                 <input
@@ -1171,7 +1219,7 @@ export default function Dashboard() {
                   type="date"
                   value={settingsForm.wedding_date}
                   onChange={(e) => setSettingsForm({ ...settingsForm, wedding_date: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-neutral-200/50 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition"
+                  className="liquid-input w-full px-4 py-2.5 rounded-2xl text-sm"
                 />
               </div>
 
@@ -1179,14 +1227,14 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setShowSettings(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors"
+                  className="liquid-btn-glass flex-1 py-2.5 rounded-full text-sm font-medium"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors disabled:opacity-60"
+                  className="liquid-btn-primary flex-1 py-2.5 rounded-full text-sm font-semibold disabled:opacity-60"
                 >
                   {savingSettings ? 'Menyimpan...' : 'Simpan'}
                 </button>

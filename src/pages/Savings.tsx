@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
 import { getCurrentUsername } from '../helpers/userUtils';
-import { Plus, Trash2, X, CalendarDays } from 'lucide-react';
+import { Plus, Trash2, X, CalendarDays, PiggyBank } from 'lucide-react';
 
 interface Saving {
   id: string;
@@ -29,13 +29,13 @@ interface WeddingSettings {
 }
 
 interface MonthlyTarget {
-  monthKey: string; // YYYY-MM
+  monthKey: string;
   label: string;
-  monthlyAllocation: number; // anggaran dibagi rata per bulan menuju hari-H
-  saved: number; // total tabungan masuk pada bulan tersebut
-  shortfall: number; // kekurangan vs alokasi bulan ini
-  cumulativeTarget: number; // kumulatif target hingga bulan ini
-  cumulativeSaved: number; // kumulatif tabungan hingga bulan ini
+  monthlyAllocation: number;
+  saved: number;
+  shortfall: number;
+  cumulativeTarget: number;
+  cumulativeSaved: number;
   isPast: boolean;
 }
 
@@ -56,7 +56,6 @@ function computeMonthlyTargets(
 
   const wedding = weddingDate ? new Date(`${weddingDate}T00:00:00`) : null;
 
-  // Bulan pertama: bulan berjalan, atau bulan tabungan pertama jika lebih awal
   let firstMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   if (savings.length > 0) {
     const earliest = savings
@@ -66,7 +65,6 @@ function computeMonthlyTargets(
     if (earliestMonth < firstMonth) firstMonth = earliestMonth;
   }
 
-  // Bulan terakhir: bulan pernikahan (default: 12 bulan ke depan jika tanggal belum diatur)
   const lastMonth = wedding && wedding >= firstMonth
     ? new Date(wedding.getFullYear(), wedding.getMonth(), 1)
     : new Date(firstMonth.getFullYear(), firstMonth.getMonth() + 11, 1);
@@ -78,7 +76,6 @@ function computeMonthlyTargets(
 
   const monthlyAllocation = Math.round(totalBudget / monthsCount);
 
-  // Tabungan per bulan
   const savedByMonth: Record<string, number> = {};
   for (const s of savings) {
     const key = s.date?.slice(0, 7);
@@ -110,7 +107,6 @@ function computeMonthlyTargets(
     });
   }
 
-  // Urutkan terbaru dulu untuk tampilan tabel
   return result.reverse();
 }
 
@@ -165,114 +161,151 @@ export default function Savings() {
     window.location.reload();
   };
 
-  // Total anggaran dari menu "Anggaran" — menjadi dasar target tabungan (bukan input manual)
   const totalBudget = budgetItems.reduce((sum, b) => sum + Number(b.estimated || 0), 0);
   const totalSaved = savings.reduce((sum, s) => sum + Number(s.amount), 0);
 
-  // Target bulanan dihitung otomatis: total anggaran dibagi rata per bulan menuju hari-H
   const monthlyTargets = computeMonthlyTargets(savings, totalBudget, settings.wedding_date);
 
-  // Selisih kumulatif: kekurangan tabungan terhadap anggaran yang sudah ditetapkan
   const gap = Math.max(0, totalBudget - totalSaved);
   const progress = totalBudget > 0 ? Math.min(100, Math.round((totalSaved / totalBudget) * 100)) : 0;
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
-  if (loading) return <div className="text-ink-muted text-sm">Memuat...</div>;
+  if (loading) {
+    return (
+      <div className="max-w-6xl mx-auto space-y-5 animate-pulse">
+        <div className="h-44 rounded-[30px] liquid-glass" />
+        <div className="h-64 rounded-[30px] liquid-glass" />
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-neutral-800">Tabungan</h1>
-          <p className="text-sm text-ink-muted mt-1">Catat dan pantau tabungan pernikahan</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-ink">
+            Dana Bersama
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-neutral-800 mt-1">
+            Tabungan <span className="font-serif-accent italic font-normal text-primary">Pernikahan</span>
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">Progres akumulasi dana terhadap target anggaran hari H</p>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors shadow-xs"
-          >
-            <Plus size={16} />
-            Tambah
-          </button>
-        </div>
+        <button
+          onClick={() => setShowForm(true)}
+          className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
+        >
+          <Plus size={16} />
+          Tambah Tabungan
+        </button>
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Total Terkumpul</p>
-          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{formatCurrency(totalSaved)}</p>
-        </div>
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Total Anggaran</p>
-          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{formatCurrency(totalBudget)}</p>
-        </div>
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Kekurangan (Selisih)</p>
-          <p className={`text-lg font-semibold mt-1 tabular-nums ${gap > 0 ? 'text-danger-ink' : 'text-success'}`}>
-            {gap > 0 ? formatCurrency(gap) : 'Tercukupi'}
-          </p>
-        </div>
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Progres</p>
-          <div className="flex items-center gap-3 mt-1">
-            <div className="flex-1 h-2 bg-neutral-200 rounded-full overflow-hidden">
-              <div className="h-full bg-success rounded-full" style={{ width: `${progress}%` }} />
+      {/* Savings Horizon Plaque */}
+      <section className="liquid-glass-primary rounded-[30px] p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-full bg-white/80 border border-primary-border flex items-center justify-center text-primary">
+              <PiggyBank size={16} />
             </div>
-            <span className="text-sm font-medium text-primary-dark tabular-nums">{progress}%</span>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                Total Terkumpul
+              </p>
+              <p className="text-xs text-ink-muted">{savings.length} transaksi masuk</p>
+            </div>
+          </div>
+
+          <p className="font-editorial text-3xl sm:text-4xl font-semibold text-neutral-800 tabular-nums tracking-tight">
+            {formatCurrency(totalSaved)}
+          </p>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-ink-muted font-medium">Cakupan Anggaran</span>
+              <span className="font-semibold text-primary-dark tabular-nums">{progress}%</span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-white/75 border border-white overflow-hidden">
+              <div
+                className="h-full bg-success rounded-full transition-all duration-500"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
           </div>
         </div>
-      </div>
+
+        <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="liquid-subglass rounded-2xl p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+              Total Anggaran
+            </p>
+            <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">
+              {formatCurrency(totalBudget)}
+            </p>
+          </div>
+          <div className="liquid-subglass rounded-2xl p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+              Kekurangan (Selisih)
+            </p>
+            <p className={`text-lg font-semibold mt-1 tabular-nums ${gap > 0 ? 'text-danger-ink' : 'text-success'}`}>
+              {gap > 0 ? formatCurrency(gap) : 'Tercukupi'}
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Add Saving Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="liquid-glass-sheet rounded-[28px] w-full max-w-md p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-neutral-800">Tambah Tabungan</h2>
-              <button onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-muted hover:text-neutral-800 transition-colors">
-                <X size={18} />
+              <h2 className="font-editorial text-2xl font-semibold text-neutral-800">Tambah Tabungan</h2>
+              <button
+                onClick={() => setShowForm(false)}
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted hover:text-neutral-800"
+              >
+                <X size={16} />
               </button>
             </div>
-            <form onSubmit={handleAddSaving} className="space-y-3">
+            <form onSubmit={handleAddSaving} className="space-y-3.5">
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Sumber</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Sumber</label>
                 <input
                   type="text"
                   value={form.source}
                   onChange={(e) => setForm({ ...form, source: e.target.value })}
                   placeholder="Contoh: Gaji, Bonus, dll"
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm placeholder-ink-subtle"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Nominal</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Nominal</label>
                 <input
                   type="number"
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, amount: e.target.value })}
                   required
                   min="0"
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Tanggal</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Tanggal</label>
                 <input
                   type="date"
                   value={form.date}
                   onChange={(e) => setForm({ ...form, date: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                 />
               </div>
-              <div className="flex gap-2 pt-2">
-                <button type="button" onClick={() => setShowForm(false)} className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors">
+              <div className="flex gap-2.5 pt-2">
+                <button type="button" onClick={() => setShowForm(false)} className="liquid-btn-glass flex-1 py-2.5 rounded-full text-sm font-medium">
                   Batal
                 </button>
-                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors">
+                <button type="submit" className="liquid-btn-primary flex-1 py-2.5 rounded-full text-sm font-semibold">
                   Simpan
                 </button>
               </div>
@@ -281,11 +314,11 @@ export default function Savings() {
         </div>
       )}
 
-      {/* Target Bulanan (dihitung otomatis dari Anggaran) */}
-      <div className="wedding-card rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-neutral-300 flex items-center gap-2">
+      {/* Monthly Target Breakdown */}
+      <div className="liquid-glass rounded-[28px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-neutral-300/60 bg-white/45 flex flex-wrap items-center gap-2">
           <CalendarDays size={16} className="text-primary" />
-          <h2 className="text-sm font-semibold text-neutral-800">Target Tabungan per Bulan</h2>
+          <h2 className="font-editorial text-lg font-semibold text-neutral-800">Target Tabungan per Bulan</h2>
           <span className="text-xs text-ink-subtle">
             — dihitung otomatis dari total anggaran ({formatCurrency(totalBudget)}) dibagi rata hingga
             {settings.wedding_date ? ' tanggal pernikahan' : ' 12 bulan ke depan'}
@@ -294,33 +327,33 @@ export default function Savings() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-300 bg-neutral-200/60">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Bulan</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Target / Bulan</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Terkumpul</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Selisih</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Kumulatif Target</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Kumulatif Tercapai</th>
+              <tr className="border-b border-neutral-300/60 bg-white/30">
+                <th className="text-left px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Bulan</th>
+                <th className="text-right px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Target / Bulan</th>
+                <th className="text-right px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Terkumpul</th>
+                <th className="text-right px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Selisih</th>
+                <th className="text-right px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Kumulatif Target</th>
+                <th className="text-right px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Kumulatif Tercapai</th>
               </tr>
             </thead>
             <tbody>
               {monthlyTargets.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-ink-subtle">
+                  <td colSpan={6} className="px-5 py-10 text-center text-ink-subtle">
                     Belum ada anggaran. Tambahkan anggaran pada menu Anggaran untuk menghitung target tabungan bulanan secara otomatis.
                   </td>
                 </tr>
               ) : (
                 monthlyTargets.map((t) => (
-                  <tr key={t.monthKey} className={`border-b border-neutral-300/60 ${t.isPast ? '' : 'opacity-70'}`}>
-                    <td className="px-4 py-3 text-neutral-800">{t.label}</td>
-                    <td className="px-4 py-3 text-right text-neutral-800 font-medium tabular-nums">{formatCurrency(t.monthlyAllocation)}</td>
-                    <td className="px-4 py-3 text-right text-neutral-800 tabular-nums">{formatCurrency(t.saved)}</td>
-                    <td className={`px-4 py-3 text-right font-medium tabular-nums ${t.shortfall > 0 ? 'text-danger-ink' : 'text-success'}`}>
+                  <tr key={t.monthKey} className={`border-b border-neutral-300/45 last:border-b-0 ${t.isPast ? '' : 'opacity-75'}`}>
+                    <td className="px-5 py-3.5 text-neutral-800 font-medium">{t.label}</td>
+                    <td className="px-5 py-3.5 text-right text-neutral-800 font-medium tabular-nums">{formatCurrency(t.monthlyAllocation)}</td>
+                    <td className="px-5 py-3.5 text-right text-neutral-800 tabular-nums">{formatCurrency(t.saved)}</td>
+                    <td className={`px-5 py-3.5 text-right font-semibold tabular-nums ${t.shortfall > 0 ? 'text-danger-ink' : 'text-success'}`}>
                       {t.shortfall > 0 ? formatCurrency(t.shortfall) : '✓ Tercapai'}
                     </td>
-                    <td className="px-4 py-3 text-right text-ink-muted tabular-nums">{formatCurrency(t.cumulativeTarget)}</td>
-                    <td className="px-4 py-3 text-right text-ink-muted tabular-nums">{formatCurrency(t.cumulativeSaved)}</td>
+                    <td className="px-5 py-3.5 text-right text-ink-muted tabular-nums">{formatCurrency(t.cumulativeTarget)}</td>
+                    <td className="px-5 py-3.5 text-right text-ink-muted tabular-nums">{formatCurrency(t.cumulativeSaved)}</td>
                   </tr>
                 ))
               )}
@@ -329,39 +362,50 @@ export default function Savings() {
         </div>
       </div>
 
-      {/* Savings list */}
-      <div className="wedding-card rounded-xl overflow-hidden">
+      {/* Savings Transactions */}
+      <div className="liquid-glass rounded-[28px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-neutral-300/60 bg-white/45">
+          <h2 className="font-editorial text-lg font-semibold text-neutral-800">Riwayat Setoran</h2>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-300 bg-neutral-200/60">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Tanggal</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Sumber</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Nominal</th>
-                <th className="px-4 py-3 w-12"></th>
+              <tr className="border-b border-neutral-300/60 bg-white/30">
+                <th className="text-left px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Tanggal</th>
+                <th className="text-left px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Sumber</th>
+                <th className="text-right px-5 py-3 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Nominal</th>
+                <th className="px-5 py-3 w-14"></th>
               </tr>
             </thead>
             <tbody>
               {savings.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-ink-subtle">Belum ada catatan tabungan.</td>
+                  <td colSpan={4} className="px-5 py-10 text-center text-ink-subtle">Belum ada catatan tabungan.</td>
                 </tr>
               ) : (
                 savings.map((s) => (
-                  <tr key={s.id} className="border-b border-neutral-300/60 hover:bg-neutral-200/50 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="text-neutral-800">{new Date(s.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-                      <AuditBadge 
-                        updatedBy={s.updated_by} 
+                  <tr key={s.id} className="border-b border-neutral-300/45 last:border-b-0 hover:bg-white/55 transition-colors">
+                    <td className="px-5 py-3.5">
+                      <div className="text-neutral-800 font-medium">
+                        {new Date(s.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </div>
+                      <AuditBadge
+                        updatedBy={s.updated_by}
                         updatedAt={s.updated_at}
                         createdAt={s.created_at}
                       />
                     </td>
-                    <td className="px-4 py-3 text-ink-muted">{s.source || '—'}</td>
-                    <td className="px-4 py-3 text-right text-neutral-800 font-medium tabular-nums">{formatCurrency(Number(s.amount))}</td>
-                    <td className="px-4 py-3">
-                      <button onClick={() => handleDeleteSaving(s.id)} className="p-1.5 rounded-md hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors">
-                        <Trash2 size={14} />
+                    <td className="px-5 py-3.5 text-ink-muted">{s.source || '—'}</td>
+                    <td className="px-5 py-3.5 text-right text-neutral-800 font-semibold tabular-nums">
+                      {formatCurrency(Number(s.amount))}
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        onClick={() => handleDeleteSaving(s.id)}
+                        aria-label="Hapus catatan tabungan"
+                        className="h-7 w-7 rounded-full inline-flex items-center justify-center hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors"
+                      >
+                        <Trash2 size={13} />
                       </button>
                     </td>
                   </tr>

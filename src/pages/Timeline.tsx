@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
 import { getCurrentUsername } from '../helpers/userUtils';
-import { Plus, Pencil, Trash2, X, CheckCircle2, Circle, Clock } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, CheckCircle2, Circle, Clock, Calendar } from 'lucide-react';
 
 interface Task {
   id: string;
@@ -86,9 +87,9 @@ export default function Timeline() {
   };
 
   const handleStatusChange = async (id: string, status: string) => {
-    await supabase.from('tasks').update({ 
+    await supabase.from('tasks').update({
       status,
-      updated_by: username 
+      updated_by: username,
     }).eq('id', id);
     window.location.reload();
   };
@@ -100,12 +101,13 @@ export default function Timeline() {
   };
 
   const filteredTasks = filter === 'all' ? tasks : tasks.filter((t) => t.status === filter);
+  const doneCount = tasks.filter((t) => t.status === 'done').length;
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'done': return <CheckCircle2 size={16} className="text-success" />;
-      case 'in_progress': return <Clock size={16} className="text-warning" />;
-      default: return <Circle size={16} className="text-neutral-300" />;
+      case 'done': return <CheckCircle2 size={18} className="text-success" />;
+      case 'in_progress': return <Clock size={18} className="text-accent-ink" />;
+      default: return <Circle size={18} className="text-ink-subtle" />;
     }
   };
 
@@ -113,78 +115,118 @@ export default function Timeline() {
     return STATUS_OPTIONS.find((s) => s.value === status)?.label || status;
   };
 
-  if (loading) return <div className="text-ink-muted text-sm">Memuat...</div>;
+  const getStatusPillClass = (status: string) => {
+    switch (status) {
+      case 'done': return 'bg-success-tint text-success-ink';
+      case 'in_progress': return 'bg-warning-tint text-warning-ink';
+      default: return 'bg-white/75 text-ink-muted border border-neutral-300/70';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-5xl mx-auto space-y-4 animate-pulse">
+        <div className="h-24 rounded-[28px] liquid-glass" />
+        <div className="h-28 rounded-[24px] liquid-glass" />
+        <div className="h-28 rounded-[24px] liquid-glass" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-neutral-800">Timeline & Tugas</h1>
-          <p className="text-sm text-ink-muted mt-1">Kelola tugas persiapan pernikahan</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-ink">
+            Agenda &amp; Milestone
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-neutral-800 mt-1">
+            Timeline <span className="font-serif-accent italic font-normal text-primary">Persiapan</span>
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">
+            {doneCount} dari {tasks.length} milestone selesai
+          </p>
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors shadow-xs"
+          className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
         >
           <Plus size={16} />
           Tambah Tugas
         </button>
       </div>
 
-      {/* Filter */}
-      <div className="flex gap-2">
-        {['all', 'todo', 'in_progress', 'done'].map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
-              filter === f
-                ? 'bg-primary text-white'
-                : 'bg-neutral-100 border border-neutral-300 text-ink-muted hover:bg-neutral-200 hover:text-neutral-800'
-            }`}
-          >
-            {f === 'all' ? 'Semua' : getStatusLabel(f)}
-          </button>
-        ))}
+      {/* iOS 26 Segmented Glass Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="liquid-segment-track">
+          {['all', 'todo', 'in_progress', 'done'].map((f) => {
+            const active = filter === f;
+            return (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`relative px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  active ? 'text-primary-dark font-semibold' : 'text-ink-muted hover:text-neutral-800'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="timeline-filter-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-full liquid-segment-active"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{f === 'all' ? 'Semua' : getStatusLabel(f)}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="liquid-glass-sheet rounded-[28px] w-full max-w-md p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-neutral-800">{editingId ? 'Edit Tugas' : 'Tambah Tugas'}</h2>
-              <button onClick={resetForm} className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-muted hover:text-neutral-800 transition-colors">
-                <X size={18} />
+              <h2 className="font-editorial text-2xl font-semibold text-neutral-800">
+                {editingId ? 'Edit Tugas' : 'Tambah Tugas'}
+              </h2>
+              <button
+                onClick={resetForm}
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted hover:text-neutral-800"
+              >
+                <X size={16} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Judul</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Judul</label>
                 <input
                   type="text"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Deskripsi</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Deskripsi</label>
                 <textarea
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={2}
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary resize-none"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm resize-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Status</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Status</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -192,20 +234,20 @@ export default function Timeline() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Tenggat</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Tenggat</label>
                   <input
                     type="date"
                     value={form.due_date}
                     onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                   />
                 </div>
               </div>
-              <div className="flex gap-2 pt-2">
-                <button type="button" onClick={resetForm} className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors">
+              <div className="flex gap-2.5 pt-2">
+                <button type="button" onClick={resetForm} className="liquid-btn-glass flex-1 py-2.5 rounded-full text-sm font-medium">
                   Batal
                 </button>
-                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors">
+                <button type="submit" className="liquid-btn-primary flex-1 py-2.5 rounded-full text-sm font-semibold">
                   {editingId ? 'Simpan' : 'Tambah'}
                 </button>
               </div>
@@ -214,53 +256,69 @@ export default function Timeline() {
         </div>
       )}
 
-      {/* Task list */}
-      <div className="space-y-2">
+      {/* Editorial Milestone Stream */}
+      <div className="space-y-3">
         {filteredTasks.length === 0 ? (
-          <div className="wedding-card rounded-xl p-8 text-center text-ink-subtle text-sm">
-            Belum ada tugas.
+          <div className="liquid-glass rounded-[28px] p-12 text-center text-ink-subtle text-sm">
+            Belum ada tugas pada filter ini.
           </div>
         ) : (
           filteredTasks.map((task) => (
-            <div key={task.id} className="wedding-card rounded-xl p-4 flex items-start gap-3">
+            <div
+              key={task.id}
+              className="liquid-glass liquid-glass-interactive rounded-[24px] p-4 sm:p-5 flex items-start gap-3.5"
+            >
               <button
                 onClick={() => {
                   const nextStatus = task.status === 'todo' ? 'in_progress' : task.status === 'in_progress' ? 'done' : 'todo';
                   handleStatusChange(task.id, nextStatus);
                 }}
-                className="mt-0.5 shrink-0"
+                className="mt-0.5 shrink-0 h-8 w-8 rounded-full liquid-subglass flex items-center justify-center hover:scale-105 transition-transform"
                 title="Klik untuk ubah status"
               >
                 {getStatusIcon(task.status)}
               </button>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-medium ${task.status === 'done' ? 'text-ink-subtle line-through' : 'text-neutral-800'}`}>
-                  {task.title}
-                </p>
-                {task.description && (
-                  <p className="text-xs text-ink-muted mt-0.5">{task.description}</p>
-                )}
-                <div className="flex items-center gap-3 mt-2">
-                  <span className="text-xs text-ink-subtle">{getStatusLabel(task.status)}</span>
-                  {task.due_date && (
-                    <span className="text-xs text-ink-subtle">
-                      {new Date(task.due_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className={`text-sm sm:text-base font-semibold ${task.status === 'done' ? 'text-ink-subtle line-through' : 'text-neutral-800'}`}>
+                    {task.title}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${getStatusPillClass(task.status)}`}>
+                      {getStatusLabel(task.status)}
                     </span>
-                  )}
+                    {task.due_date && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/75 text-ink-muted border border-neutral-300/70">
+                        <Calendar size={11} className="text-accent-ink" />
+                        {new Date(task.due_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div className="mt-2">
-                  <AuditBadge 
-                    updatedBy={task.updated_by} 
+                {task.description && (
+                  <p className="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed">{task.description}</p>
+                )}
+                <div className="mt-2.5">
+                  <AuditBadge
+                    updatedBy={task.updated_by}
                     updatedAt={task.updated_at}
                     createdAt={task.created_at}
                   />
                 </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                <button onClick={() => handleEdit(task)} className="p-1.5 rounded-md hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors">
+                <button
+                  onClick={() => handleEdit(task)}
+                  aria-label={`Edit ${task.title}`}
+                  className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-white/90 text-ink-subtle hover:text-neutral-800 transition-colors"
+                >
                   <Pencil size={14} />
                 </button>
-                <button onClick={() => handleDelete(task.id)} className="p-1.5 rounded-md hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors">
+                <button
+                  onClick={() => handleDelete(task.id)}
+                  aria-label={`Hapus ${task.title}`}
+                  className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors"
+                >
                   <Trash2 size={14} />
                 </button>
               </div>

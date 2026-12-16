@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
 import { getCurrentUsername } from '../helpers/userUtils';
-import { Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Users } from 'lucide-react';
 
 interface Guest {
   id: string;
@@ -98,6 +99,12 @@ export default function Guests() {
   const totalPax = guests.reduce((sum, g) => sum + g.pax, 0);
   const attending = guests.filter((g) => g.status === 'attending');
   const attendingPax = attending.reduce((sum, g) => sum + g.pax, 0);
+  const pendingCount = guests.filter((g) => g.status === 'no_response').length;
+  const notAttendingCount = guests.filter((g) => g.status === 'not_attending').length;
+
+  const attendingPct = guests.length > 0 ? Math.round((attending.length / guests.length) * 100) : 0;
+  const pendingPct = guests.length > 0 ? Math.round((pendingCount / guests.length) * 100) : 0;
+  const declinedPct = Math.max(0, 100 - attendingPct - pendingPct);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -106,100 +113,161 @@ export default function Guests() {
       case 'not_attending':
         return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger-tint text-danger-ink">Tidak Hadir</span>;
       default:
-        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-200 text-ink-muted">Belum Respon</span>;
+        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/75 border border-neutral-300/70 text-ink-muted">Belum Respon</span>;
     }
   };
 
-  if (loading) return <div className="text-ink-muted text-sm">Memuat...</div>;
+  if (loading) {
+    return (
+      <div className="max-w-6xl mx-auto space-y-5 animate-pulse">
+        <div className="h-40 rounded-[30px] liquid-glass" />
+        <div className="h-72 rounded-[30px] liquid-glass" />
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-neutral-800">Tamu Undangan</h1>
-          <p className="text-sm text-ink-muted mt-1">Kelola daftar tamu pernikahan</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-secondary">
+            Daftar Kehadiran
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-neutral-800 mt-1">
+            Tamu <span className="font-serif-accent italic font-normal text-primary">Undangan</span>
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">Kelola konfirmasi kehadiran dan kapasitas kursi</p>
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors shadow-xs"
+          className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
         >
           <Plus size={16} />
           Tambah Tamu
         </button>
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Total Tamu</p>
-          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{guests.length} orang / {totalPax} pax</p>
-        </div>
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Konfirmasi Hadir</p>
-          <p className="text-lg font-semibold text-primary-dark mt-1 tabular-nums">{attending.length} / {attendingPax} pax</p>
-        </div>
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Belum Respon</p>
-          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{guests.filter((g) => g.status === 'no_response').length}</p>
-        </div>
-      </div>
+      {/* RSVP Horizon Plaque */}
+      <section className="liquid-glass-secondary rounded-[30px] p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-full bg-white/80 border border-secondary-border flex items-center justify-center text-secondary">
+              <Users size={16} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                Konfirmasi Hadir
+              </p>
+              <p className="text-xs text-ink-muted">{guests.length} undangan • {totalPax} total pax</p>
+            </div>
+          </div>
 
-      {/* Filter */}
-      <div className="flex gap-2">
-        {['all', 'no_response', 'attending', 'not_attending'].map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
-              filter === f
-                ? 'bg-primary text-white'
-                : 'bg-neutral-100 border border-neutral-300 text-ink-muted hover:bg-neutral-200 hover:text-neutral-800'
-            }`}
-          >
-            {f === 'all' ? 'Semua' : STATUS_OPTIONS.find((s) => s.value === f)?.label}
-          </button>
-        ))}
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-editorial text-4xl font-semibold text-neutral-800 tabular-nums">
+              {attendingPax} pax
+            </span>
+            <span className="text-sm font-medium text-primary-dark">
+              dari {attending.length} tamu hadir
+            </span>
+          </div>
+
+          {/* Multi-segment RSVP proportion bar */}
+          <div className="h-2.5 w-full rounded-full bg-white/75 border border-white overflow-hidden flex">
+            {attendingPct > 0 && <div className="bg-success h-full" style={{ width: `${attendingPct}%` }} />}
+            {pendingPct > 0 && <div className="bg-warning h-full" style={{ width: `${pendingPct}%` }} />}
+            {declinedPct > 0 && <div className="bg-danger/70 h-full" style={{ width: `${declinedPct}%` }} />}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 grid grid-cols-3 gap-3">
+          <div className="liquid-subglass rounded-2xl p-3.5 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Hadir</p>
+            <p className="font-editorial text-2xl font-semibold text-primary-dark mt-1 tabular-nums">{attending.length}</p>
+          </div>
+          <div className="liquid-subglass rounded-2xl p-3.5 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Menunggu</p>
+            <p className="font-editorial text-2xl font-semibold text-neutral-800 mt-1 tabular-nums">{pendingCount}</p>
+          </div>
+          <div className="liquid-subglass rounded-2xl p-3.5 text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Berhalangan</p>
+            <p className="font-editorial text-2xl font-semibold text-danger-ink mt-1 tabular-nums">{notAttendingCount}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Segmented Filter */}
+      <div className="liquid-segment-track">
+        {['all', 'no_response', 'attending', 'not_attending'].map((f) => {
+          const active = filter === f;
+          return (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`relative px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                active ? 'text-primary-dark font-semibold' : 'text-ink-muted hover:text-neutral-800'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="guests-filter-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-full liquid-segment-active"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">
+                {f === 'all' ? 'Semua' : STATUS_OPTIONS.find((s) => s.value === f)?.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="liquid-glass-sheet rounded-[28px] w-full max-w-md p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-neutral-800">{editingId ? 'Edit Tamu' : 'Tambah Tamu'}</h2>
-              <button onClick={resetForm} className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-muted hover:text-neutral-800 transition-colors">
-                <X size={18} />
+              <h2 className="font-editorial text-2xl font-semibold text-neutral-800">
+                {editingId ? 'Edit Tamu' : 'Tambah Tamu'}
+              </h2>
+              <button
+                onClick={resetForm}
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted hover:text-neutral-800"
+              >
+                <X size={16} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Nama</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Nama</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Jumlah Pax</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Jumlah Pax</label>
                   <input
                     type="number"
                     value={form.pax}
                     onChange={(e) => setForm({ ...form, pax: e.target.value })}
                     required
                     min="1"
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Status</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Status</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -209,31 +277,31 @@ export default function Guests() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Kategori</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Kategori</label>
                   <input
                     type="text"
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     placeholder="Keluarga, Teman, dll"
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm placeholder-ink-subtle"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Circle</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Circle</label>
                   <input
                     type="text"
                     value={form.circle}
                     onChange={(e) => setForm({ ...form, circle: e.target.value })}
                     placeholder="SD, Kantor, dll"
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm placeholder-ink-subtle"
                   />
                 </div>
               </div>
-              <div className="flex gap-2 pt-2">
-                <button type="button" onClick={resetForm} className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors">
+              <div className="flex gap-2.5 pt-2">
+                <button type="button" onClick={resetForm} className="liquid-btn-glass flex-1 py-2.5 rounded-full text-sm font-medium">
                   Batal
                 </button>
-                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors">
+                <button type="submit" className="liquid-btn-primary flex-1 py-2.5 rounded-full text-sm font-semibold">
                   {editingId ? 'Simpan' : 'Tambah'}
                 </button>
               </div>
@@ -242,45 +310,72 @@ export default function Guests() {
         </div>
       )}
 
-      {/* Guest list */}
-      <div className="wedding-card rounded-xl overflow-hidden">
+      {/* Guest Directory */}
+      <div className="liquid-glass rounded-[28px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-300 bg-neutral-200/60">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Nama</th>
-                <th className="text-center px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Pax</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Status</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Kategori</th>
-                <th className="px-4 py-3 w-20"></th>
+              <tr className="border-b border-neutral-300/60 bg-white/45">
+                <th className="text-left px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Nama Tamu</th>
+                <th className="text-center px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Pax</th>
+                <th className="text-left px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Status</th>
+                <th className="text-left px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Kategori &amp; Circle</th>
+                <th className="px-5 py-3.5 w-24"></th>
               </tr>
             </thead>
             <tbody>
               {filteredGuests.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-ink-subtle">Belum ada tamu.</td>
+                  <td colSpan={5} className="px-5 py-12 text-center text-ink-subtle">Belum ada tamu.</td>
                 </tr>
               ) : (
                 filteredGuests.map((guest) => (
-                  <tr key={guest.id} className="border-b border-neutral-300/60 hover:bg-neutral-200/50 transition-colors">
-                    <td className="px-4 py-3">
+                  <tr key={guest.id} className="border-b border-neutral-300/45 last:border-b-0 hover:bg-white/55 transition-colors">
+                    <td className="px-5 py-3.5">
                       <div className="text-neutral-800 font-medium">{guest.name}</div>
-                      <AuditBadge 
-                        updatedBy={guest.updated_by} 
+                      <AuditBadge
+                        updatedBy={guest.updated_by}
                         updatedAt={guest.updated_at}
                         createdAt={guest.created_at}
                       />
                     </td>
-                    <td className="px-4 py-3 text-center text-ink-muted tabular-nums">{guest.pax}</td>
-                    <td className="px-4 py-3">{getStatusBadge(guest.status)}</td>
-                    <td className="px-4 py-3 text-ink-muted">{guest.category || '—'}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1 justify-end">
-                        <button onClick={() => handleEdit(guest)} className="p-1.5 rounded-md hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors">
-                          <Pencil size={14} />
+                    <td className="px-5 py-3.5 text-center">
+                      <span className="inline-flex items-center justify-center min-w-[2rem] px-2 py-0.5 rounded-full text-xs font-semibold bg-white/75 border border-neutral-300/70 text-neutral-800 tabular-nums">
+                        {guest.pax}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5">{getStatusBadge(guest.status)}</td>
+                    <td className="px-5 py-3.5 text-ink-muted">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {guest.category ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-xs bg-white/75 border border-neutral-300/70 text-ink-muted">
+                            {guest.category}
+                          </span>
+                        ) : (
+                          <span>—</span>
+                        )}
+                        {guest.circle && (
+                          <span className="px-2.5 py-0.5 rounded-full text-xs bg-secondary-tint text-secondary">
+                            {guest.circle}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-1.5 justify-end">
+                        <button
+                          onClick={() => handleEdit(guest)}
+                          aria-label={`Edit ${guest.name}`}
+                          className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-white/90 text-ink-subtle hover:text-neutral-800 transition-colors"
+                        >
+                          <Pencil size={13} />
                         </button>
-                        <button onClick={() => handleDelete(guest.id)} className="p-1.5 rounded-md hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors">
-                          <Trash2 size={14} />
+                        <button
+                          onClick={() => handleDelete(guest.id)}
+                          aria-label={`Hapus ${guest.name}`}
+                          className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors"
+                        >
+                          <Trash2 size={13} />
                         </button>
                       </div>
                     </td>

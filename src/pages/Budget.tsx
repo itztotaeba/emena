@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
 import { getCurrentUsername } from '../helpers/userUtils';
-import { Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Wallet } from 'lucide-react';
 
 interface BudgetItem {
   id: string;
@@ -83,80 +83,130 @@ export default function Budget() {
 
   const totalEstimated = items.reduce((sum, i) => sum + Number(i.estimated), 0);
   const totalActual = items.reduce((sum, i) => sum + Number(i.actual), 0);
+  const remaining = totalEstimated - totalActual;
   const percentage = totalEstimated > 0 ? Math.round((totalActual / totalEstimated) * 100) : 0;
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 
-  if (loading) return <div className="text-ink-muted text-sm">Memuat...</div>;
+  if (loading) {
+    return (
+      <div className="max-w-6xl mx-auto space-y-5 animate-pulse">
+        <div className="h-40 rounded-[30px] liquid-glass" />
+        <div className="h-72 rounded-[30px] liquid-glass" />
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Editorial Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-neutral-800">Anggaran</h1>
-          <p className="text-sm text-ink-muted mt-1">Kelola anggaran pernikahan</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-ink">
+            Keuangan Pernikahan
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-semibold text-neutral-800 mt-1">
+            Rencana <span className="font-serif-accent italic font-normal text-primary">Anggaran</span>
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">Pantau estimasi dan realisasi biaya setiap pos acara</p>
         </div>
         <button
           onClick={() => { resetForm(); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors shadow-xs"
+          className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
         >
           <Plus size={16} />
           Tambah Item
         </button>
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Total Anggaran</p>
-          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{formatCurrency(totalEstimated)}</p>
-        </div>
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Terpakai</p>
-          <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">{formatCurrency(totalActual)}</p>
-        </div>
-        <div className="wedding-card rounded-xl p-4">
-          <p className="text-xs text-ink-subtle uppercase tracking-wide font-medium">Persentase</p>
-          <div className="flex items-center gap-3 mt-1">
-            <div className="flex-1 h-2 bg-neutral-200 rounded-full overflow-hidden">
+      {/* Unified Financial Hero Plaque */}
+      <section className="liquid-glass-primary rounded-[30px] p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-7 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-full bg-white/80 border border-primary-border flex items-center justify-center text-primary">
+              <Wallet size={16} />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                Total Alokasi Anggaran
+              </p>
+              <p className="text-xs text-ink-muted">{items.length} pos tercatat</p>
+            </div>
+          </div>
+
+          <p className="font-editorial text-3xl sm:text-4xl font-semibold text-neutral-800 tabular-nums tracking-tight">
+            {formatCurrency(totalEstimated)}
+          </p>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-ink-muted font-medium">Realisasi Terpakai</span>
+              <span className="font-semibold text-primary-dark tabular-nums">{percentage}%</span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-white/75 border border-white overflow-hidden">
               <div
-                className={`h-full rounded-full ${percentage > 100 ? 'bg-danger' : percentage > 85 ? 'bg-warning' : 'bg-primary'}`}
+                className={`h-full rounded-full transition-all duration-500 ${
+                  percentage > 100 ? 'bg-danger' : percentage > 85 ? 'bg-warning' : 'bg-primary'
+                }`}
                 style={{ width: `${Math.min(percentage, 100)}%` }}
               />
             </div>
-            <span className="text-sm font-medium text-neutral-800 tabular-nums">{percentage}%</span>
           </div>
         </div>
-      </div>
+
+        <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+          <div className="liquid-subglass rounded-2xl p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+              Terpakai
+            </p>
+            <p className="text-lg font-semibold text-neutral-800 mt-1 tabular-nums">
+              {formatCurrency(totalActual)}
+            </p>
+          </div>
+          <div className="liquid-subglass rounded-2xl p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-subtle">
+              Sisa Anggaran
+            </p>
+            <p className={`text-lg font-semibold mt-1 tabular-nums ${remaining < 0 ? 'text-danger-ink' : 'text-primary-dark'}`}>
+              {formatCurrency(remaining)}
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Form Modal */}
       {showForm && (
-        <div className="fixed inset-0 bg-neutral-800/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-neutral-100 rounded-2xl border border-neutral-300 shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="liquid-glass-sheet rounded-[28px] w-full max-w-md p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-neutral-800">{editingId ? 'Edit Item' : 'Tambah Item'}</h2>
-              <button onClick={resetForm} className="p-1.5 rounded-lg hover:bg-neutral-200 text-ink-muted hover:text-neutral-800 transition-colors">
-                <X size={18} />
+              <h2 className="font-editorial text-2xl font-semibold text-neutral-800">
+                {editingId ? 'Edit Item Anggaran' : 'Tambah Item Anggaran'}
+              </h2>
+              <button
+                onClick={resetForm}
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted hover:text-neutral-800"
+              >
+                <X size={16} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Nama</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Nama</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-800 mb-1">Kategori</label>
+                <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Kategori</label>
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                  className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                 >
                   <option value="">Pilih kategori</option>
                   {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -164,32 +214,32 @@ export default function Budget() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Estimasi</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Estimasi</label>
                   <input
                     type="number"
                     value={form.estimated}
                     onChange={(e) => setForm({ ...form, estimated: e.target.value })}
                     required
                     min="0"
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-800 mb-1">Realisasi</label>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-1.5">Realisasi</label>
                   <input
                     type="number"
                     value={form.actual}
                     onChange={(e) => setForm({ ...form, actual: e.target.value })}
                     min="0"
-                    className="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-neutral-200/40 text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                    className="liquid-input w-full px-3.5 py-2.5 rounded-2xl text-sm"
                   />
                 </div>
               </div>
-              <div className="flex gap-2 pt-2">
-                <button type="button" onClick={resetForm} className="flex-1 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-200 transition-colors">
+              <div className="flex gap-2.5 pt-2">
+                <button type="button" onClick={resetForm} className="liquid-btn-glass flex-1 py-2.5 rounded-full text-sm font-medium">
                   Batal
                 </button>
-                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors">
+                <button type="submit" className="liquid-btn-primary flex-1 py-2.5 rounded-full text-sm font-semibold">
                   {editingId ? 'Simpan' : 'Tambah'}
                 </button>
               </div>
@@ -198,50 +248,73 @@ export default function Budget() {
         </div>
       )}
 
-      {/* Items table */}
-      <div className="wedding-card rounded-xl overflow-hidden">
+      {/* Items Glass Ledger */}
+      <div className="liquid-glass rounded-[28px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-300 bg-neutral-200/60">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Nama</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Kategori</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Estimasi</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide">Realisasi</th>
-                <th className="px-4 py-3 text-xs font-semibold text-ink-muted uppercase tracking-wide w-20"></th>
+              <tr className="border-b border-neutral-300/60 bg-white/45">
+                <th className="text-left px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Nama Pos</th>
+                <th className="text-left px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Kategori</th>
+                <th className="text-right px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Estimasi</th>
+                <th className="text-right px-5 py-3.5 text-[11px] font-semibold text-ink-subtle uppercase tracking-[0.1em]">Realisasi</th>
+                <th className="px-5 py-3.5 w-24"></th>
               </tr>
             </thead>
             <tbody>
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-ink-subtle">Belum ada item anggaran.</td>
+                  <td colSpan={5} className="px-5 py-12 text-center text-ink-subtle">Belum ada item anggaran.</td>
                 </tr>
               ) : (
-                items.map((item) => (
-                  <tr key={item.id} className="border-b border-neutral-300/60 hover:bg-neutral-200/50 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="text-neutral-800 font-medium">{item.name}</div>
-                      <AuditBadge 
-                        updatedBy={item.updated_by} 
-                        updatedAt={item.updated_at}
-                        createdAt={item.created_at}
-                      />
-                    </td>
-                    <td className="px-4 py-3 text-ink-muted">{item.category || '—'}</td>
-                    <td className="px-4 py-3 text-right text-neutral-800 tabular-nums">{formatCurrency(Number(item.estimated))}</td>
-                    <td className="px-4 py-3 text-right text-neutral-800 tabular-nums">{formatCurrency(Number(item.actual))}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1 justify-end">
-                        <button onClick={() => handleEdit(item)} className="p-1.5 rounded-md hover:bg-neutral-200 text-ink-subtle hover:text-neutral-800 transition-colors">
-                          <Pencil size={14} />
-                        </button>
-                        <button onClick={() => handleDelete(item.id)} className="p-1.5 rounded-md hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors">
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                items.map((item) => {
+                  const over = Number(item.actual) > Number(item.estimated);
+                  return (
+                    <tr key={item.id} className="border-b border-neutral-300/45 last:border-b-0 hover:bg-white/55 transition-colors">
+                      <td className="px-5 py-3.5">
+                        <div className="text-neutral-800 font-medium">{item.name}</div>
+                        <AuditBadge
+                          updatedBy={item.updated_by}
+                          updatedAt={item.updated_at}
+                          createdAt={item.created_at}
+                        />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {item.category ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/75 border border-neutral-300/70 text-ink-muted">
+                            {item.category}
+                          </span>
+                        ) : (
+                          <span className="text-ink-subtle">—</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-right text-neutral-800 tabular-nums font-medium">
+                        {formatCurrency(Number(item.estimated))}
+                      </td>
+                      <td className={`px-5 py-3.5 text-right tabular-nums font-semibold ${over ? 'text-danger-ink' : 'text-neutral-800'}`}>
+                        {formatCurrency(Number(item.actual))}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-1.5 justify-end">
+                          <button
+                            onClick={() => handleEdit(item)}
+                            aria-label={`Edit ${item.name}`}
+                            className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-white/90 text-ink-subtle hover:text-neutral-800 transition-colors"
+                          >
+                            <Pencil size={13} />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            aria-label={`Hapus ${item.name}`}
+                            className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-danger-tint text-ink-subtle hover:text-danger-ink transition-colors"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

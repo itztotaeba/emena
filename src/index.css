@@ -43,8 +43,8 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Elevation & Radius */
-  --shadow-card: 0 1px 2px rgba(36, 41, 39, 0.04), 0 8px 24px -12px rgba(30, 71, 44, 0.08);
-  --shadow-card-hover: 0 4px 12px rgba(36, 41, 39, 0.06), 0 16px 32px -12px rgba(30, 71, 44, 0.12);
+  --shadow-card: 0 12px 32px -10px rgba(30, 71, 44, 0.08), 0 2px 6px -1px rgba(36, 41, 39, 0.03);
+  --shadow-card-hover: 0 18px 42px -12px rgba(30, 71, 44, 0.13), 0 4px 12px -2px rgba(36, 41, 39, 0.05);
 }
 
 @layer base {
@@ -53,11 +53,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color: var(--color-neutral-800);
-    background-color: var(--color-neutral-100);
+    background-color: var(--color-neutral-200);
   }
 
   body {
-    background-color: var(--color-neutral-100);
+    background-color: var(--color-neutral-200);
     color: var(--color-neutral-800);
     font-family: var(--font-sans);
     line-height: 1.55;
@@ -66,7 +66,7 @@
   h1 {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
   h2, h3, h4, h5, h6 {
@@ -104,16 +104,286 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* =========================================================
+   iOS 26 Liquid Glass Optical Material System
+   Preserves Botanical Minimalist Palette & Typography
+   ========================================================= */
+
+.atelier-canvas {
+  background-color: #F5F7F6;
+  background-image:
+    radial-gradient(ellipse 68% 54% at 8% -6%, rgba(196, 222, 201, 0.55) 0%, rgba(239, 246, 241, 0.25) 48%, transparent 74%),
+    radial-gradient(ellipse 56% 48% at 94% 4%, rgba(234, 214, 179, 0.45) 0%, rgba(251, 246, 236, 0.2) 52%, transparent 76%),
+    radial-gradient(ellipse 60% 50% at 78% 88%, rgba(199, 212, 234, 0.42) 0%, rgba(239, 243, 249, 0.18) 50%, transparent 75%),
+    radial-gradient(ellipse 52% 44% at 12% 84%, rgba(239, 246, 241, 0.72) 0%, transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Base Liquid Glass Platter */
+.liquid-glass {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(255, 255, 255, 0.52) 52%,
+    rgba(245, 247, 246, 0.62) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 14px 36px -12px rgba(30, 71, 44, 0.09),
+    0 2px 8px -2px rgba(36, 41, 39, 0.04),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(220, 228, 224, 0.52);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    background 280ms ease;
+}
+
+/* Specular rim sheen catching curved top-left light */
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.14) 26%,
+    transparent 54%,
+    rgba(200, 150, 70, 0.04) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.liquid-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+.liquid-glass-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 22px 46px -14px rgba(30, 71, 44, 0.14),
+    0 6px 16px -4px rgba(36, 41, 39, 0.05),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 0 rgba(196, 222, 201, 0.55);
+}
+
+/* Tinted Glass Variants (context-aware chromatic glass) */
+.liquid-glass-primary {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(239, 246, 241, 0.82) 0%,
+    rgba(255, 255, 255, 0.62) 55%,
+    rgba(239, 246, 241, 0.72) 100%
+  );
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(196, 222, 201, 0.75);
+  box-shadow:
+    0 14px 36px -12px rgba(47, 106, 67, 0.11),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 0 rgba(196, 222, 201, 0.45);
+}
+
+.liquid-glass-accent {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(251, 246, 236, 0.85) 0%,
+    rgba(255, 255, 255, 0.66) 58%,
+    rgba(251, 246, 236, 0.74) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(234, 214, 179, 0.82);
+  box-shadow:
+    0 14px 36px -12px rgba(125, 86, 24, 0.10),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(234, 214, 179, 0.45);
+}
+
+.liquid-glass-secondary {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(239, 243, 249, 0.84) 0%,
+    rgba(255, 255, 255, 0.64) 58%,
+    rgba(239, 243, 249, 0.72) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(199, 212, 234, 0.82);
+  box-shadow:
+    0 14px 36px -12px rgba(67, 92, 138, 0.10),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 0 rgba(199, 212, 234, 0.45);
+}
+
+/* Floating Navigation Dock / Top Capsule */
+.liquid-glass-dock {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(245, 247, 246, 0.62) 100%
+  );
+  backdrop-filter: blur(30px) saturate(210%);
+  -webkit-backdrop-filter: blur(30px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 20px 44px -12px rgba(30, 71, 44, 0.14),
+    0 4px 12px -2px rgba(36, 41, 39, 0.05),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 0 rgba(220, 228, 224, 0.55);
+}
+
+/* Modal / Floating Sheet */
+.liquid-glass-sheet {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(245, 247, 246, 0.86) 100%
+  );
+  backdrop-filter: blur(36px) saturate(200%);
+  -webkit-backdrop-filter: blur(36px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 32px 64px -16px rgba(30, 71, 44, 0.22),
+    0 8px 24px -4px rgba(36, 41, 39, 0.08),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 0 rgba(220, 228, 224, 0.6);
+}
+
+/* Nested Sub-platter / Inset Row */
+.liquid-subglass {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(220, 228, 224, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* iOS 26 Segmented Pill Control */
+.liquid-segment-track {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(220, 228, 224, 0.45);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 3px rgba(36, 41, 39, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.liquid-segment-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(245, 247, 246, 0.9) 100%);
+  color: var(--color-primary-dark);
+  box-shadow:
+    0 4px 12px -2px rgba(30, 71, 44, 0.14),
+    0 1px 2px rgba(36, 41, 39, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Tactile Glass Buttons & Inputs */
+.liquid-btn-primary {
+  background: linear-gradient(180deg, #35754A 0%, #2F6A43 60%, #265937 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(30, 71, 44, 0.35);
+  box-shadow:
+    0 8px 20px -6px rgba(47, 106, 67, 0.45),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32);
+  transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+.liquid-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  box-shadow:
+    0 12px 24px -6px rgba(47, 106, 67, 0.52),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.38);
+}
+
+.liquid-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.liquid-btn-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(245, 247, 246, 0.72) 100%);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: var(--color-neutral-800);
+  box-shadow:
+    0 4px 12px -4px rgba(30, 71, 44, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(220, 228, 224, 0.55);
+  transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1), background 180ms ease, box-shadow 180ms ease;
+}
+
+.liquid-btn-glass:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 246, 241, 0.82) 100%);
+  box-shadow:
+    0 8px 18px -6px rgba(30, 71, 44, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(196, 222, 201, 0.85);
+}
+
+.liquid-btn-glass:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.liquid-input {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(220, 228, 224, 0.9);
+  box-shadow: inset 0 1px 2px rgba(36, 41, 39, 0.04), 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: var(--color-neutral-800);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.liquid-input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 3px rgba(47, 106, 67, 0.14),
+    inset 0 1px 2px rgba(36, 41, 39, 0.02);
+}
+
+/* Backward-compatible alias */
 .wedding-card {
-  background-color: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(255, 255, 255, 0.52) 52%,
+    rgba(245, 247, 246, 0.62) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 14px 36px -12px rgba(30, 71, 44, 0.09),
+    0 2px 8px -2px rgba(36, 41, 39, 0.04),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 0 rgba(220, 228, 224, 0.52);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 280ms ease;
 }
 
 .wedding-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.98);
   box-shadow: var(--shadow-card-hover);
-  border-color: #BFCBC5;
 }
 
 /* Subtle custom scrollbar */
@@ -127,12 +397,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #DCE4E0;
+  background: rgba(184, 196, 190, 0.7);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8C4BE;
+  background: rgba(140, 155, 148, 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
