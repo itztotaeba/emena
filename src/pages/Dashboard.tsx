@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -17,6 +17,13 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { getCurrentUsername } from '../helpers/userUtils';
 import {
+  exportDashboardToPdfScreenshot,
+  exportWeddingToExcel,
+  exportWeddingToPdfText,
+  countTotalRecords,
+  type ExportWeddingData,
+} from '../helpers/exportWedding';
+import {
   Wallet,
   PiggyBank,
   ListChecks,
@@ -32,6 +39,11 @@ import {
   Circle,
   Heart,
   TrendingUp,
+  ChevronDown,
+  Loader2,
+  FileSpreadsheet,
+  FileText,
+  Camera,
 } from 'lucide-react';
 
 interface BudgetItem {
@@ -58,6 +70,7 @@ interface SavingsTarget {
 interface TaskItem {
   id: string;
   title: string;
+  description?: string | null;
   status: 'todo' | 'in_progress' | 'done';
   due_date: string | null;
 }
@@ -67,6 +80,8 @@ interface GuestItem {
   name: string;
   pax: number;
   status: 'no_response' | 'attending' | 'not_attending';
+  category?: string | null;
+  circle?: string | null;
 }
 
 interface SeserahanItem {
@@ -174,10 +189,41 @@ export default function Dashboard() {
   const [settingsForm, setSettingsForm] = useState({ couple_name: '', wedding_date: '' });
   const [settingsId, setSettingsId] = useState<string | null>(null);
   const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [pdfMenuOpen, setPdfMenuOpen] = useState(false);
+  const [toast, setToast] = useState<{
+    type: 'loading' | 'info' | 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const dashboardRef = useRef<HTMLDivElement>(null);
+  const pdfMenuRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     loadData();
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!pdfMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (pdfMenuRef.current && !pdfMenuRef.current.contains(e.target as Node)) {
+        setPdfMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPdfMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [pdfMenuOpen]);
 
   useEffect(() => {
     if (!showSettings) return;
@@ -204,8 +250,8 @@ export default function Dashboard() {
         supabase.from('budget_items').select('id, name, category, estimated, actual'),
         supabase.from('savings').select('id, source, amount, date'),
         supabase.from('savings_target').select('id, month, target').order('month', { ascending: false }),
-        supabase.from('tasks').select('id, title, status, due_date').order('due_date', { ascending: true, nullsFirst: false }),
-        supabase.from('guests').select('id, name, pax, status'),
+        supabase.from('tasks').select('id, title, description, status, due_date').order('due_date', { ascending: true, nullsFirst: false }),
+        supabase.from('guests').select('id, name, pax, status, category, circle'),
         supabase.from('seserahan_items').select('id, name, price, is_bought'),
         supabase.from('vendors').select('*'),
         supabase.from('wedding_settings').select('id, couple_name, wedding_date').limit(1).maybeSingle(),
@@ -285,6 +331,92 @@ export default function Dashboard() {
     }
     setUpdatingTaskId(null);
   };
+
+  const showToast = (
+    type: 'loading' | 'info' | 'success' | 'error',
+    message: string,
+    autoHideMs?: number,
+  ) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast({ type, message });
+    if (autoHideMs) {
+      toastTimerRef.current = window.setTimeout(() => setToast(null), autoHideMs);
+    }
+  };
+
+  const buildExportPayload = (): ExportWeddingData => ({
+    coupleName: settings.couple_name,
+    weddingDate: settings.wedding_date,
+    budgetItems,
+    savingsItems,
+    savingsTargets,
+    tasks,
+    guests,
+    vendors,
+  });
+
+  const hasExportData =
+    !loading &&
+    (budgetItems.length > 0 ||
+      savingsItems.length > 0 ||
+      tasks.length > 0 ||
+      guests.length > 0 ||
+      vendors.length > 0 ||
+      Boolean(settings.couple_name || settings.wedding_date));
+
+  const runExport = async (
+    task: () => Promise<string>,
+    errorMessage: string,
+    initialWarning?: string,
+  ) => {
+    if (isExporting) return;
+    setIsExporting(true);
+    setPdfMenuOpen(false);
+    const payload = buildExportPayload();
+    const isLarge = countTotalRecords(payload) > 150;
+
+    showToast(
+      'loading',
+      initialWarning ||
+        (isLarge
+          ? 'Data cukup banyak, proses export mungkin membutuhkan waktu lebih lama'
+          : 'Sedang menyiapkan file...'),
+    );
+
+    try {
+      // Yield a frame so the loading toast and disabled button state paint before heavy work.
+      await new Promise((resolve) => window.setTimeout(resolve, 60));
+      await task();
+      showToast('success', 'File berhasil di-download!', 3500);
+    } catch (err) {
+      console.error('Export failed:', err);
+      showToast('error', errorMessage, 4500);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportExcel = () =>
+    runExport(() => exportWeddingToExcel(buildExportPayload()), 'Gagal membuat file Excel');
+
+  const handleExportPdfText = () =>
+    runExport(() => exportWeddingToPdfText(buildExportPayload()), 'Gagal membuat file PDF');
+
+  const handleExportPdfScreenshot = () =>
+    runExport(
+      async () => {
+        if (!dashboardRef.current) throw new Error('Dashboard container unavailable');
+        return exportDashboardToPdfScreenshot(dashboardRef.current, {
+          coupleName: settings.couple_name,
+          weddingDate: settings.wedding_date,
+        });
+      },
+      'Gagal membuat file PDF',
+      'Proses render PDF mungkin membutuhkan waktu beberapa detik',
+    );
 
   // Derived metrics
   const budgetMetrics = useMemo(() => {
@@ -475,38 +607,121 @@ export default function Dashboard() {
   const declinedShare = Math.max(0, 100 - attendingShare - pendingShare);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div ref={dashboardRef} className="max-w-7xl mx-auto space-y-5">
       {/* Row 1: Editorial Couple Masthead + Orbital Readiness Lens */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Couple Masthead Plaque */}
         <motion.section
           {...motionProps(0)}
-          className="lg:col-span-7 liquid-glass-primary rounded-[30px] p-6 sm:p-8 flex flex-col justify-between gap-6 overflow-hidden"
+          className="lg:col-span-7 liquid-glass-primary rounded-[30px] p-6 sm:p-8 flex flex-col justify-between gap-6 relative z-20"
         >
           {/* Architectural monogram contour rings */}
           <div
-            className="pointer-events-none absolute -right-14 -top-14 h-64 w-64 rounded-full border border-primary-border/60"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px]"
             aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -right-4 -top-4 h-44 w-44 rounded-full border border-accent-border/75"
-            aria-hidden="true"
-          />
+          >
+            <div className="absolute -right-14 -top-14 h-64 w-64 rounded-full border border-primary-border/60" />
+            <div className="absolute -right-4 -top-4 h-44 w-44 rounded-full border border-accent-border/75" />
+          </div>
 
-          <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <div className="relative flex flex-wrap items-center justify-between gap-2.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/75 backdrop-blur-xs border border-white text-[11px] font-semibold uppercase tracking-[0.16em] text-primary-dark shadow-2xs">
               <Heart size={11} className="text-primary fill-primary" aria-hidden="true" />
               <span>Wedding Plan</span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowSettings(true)}
-              className="liquid-btn-glass inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium"
-            >
-              <Settings size={13} className="text-ink-muted" aria-hidden="true" />
-              <span>Atur Tanggal &amp; Nama</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {hasExportData && (
+                <div className="flex flex-wrap items-center gap-2" data-export-ignore="true">
+                  <button
+                    type="button"
+                    onClick={handleExportExcel}
+                    disabled={isExporting}
+                    title="Download seluruh data dalam format spreadsheet"
+                    className="liquid-btn-glass inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-55 disabled:cursor-not-allowed"
+                  >
+                    {isExporting ? (
+                      <Loader2 size={13} className="animate-spin text-primary" aria-hidden="true" />
+                    ) : (
+                      <FileSpreadsheet size={13} className="text-primary" aria-hidden="true" />
+                    )}
+                    <span>📥 Export Excel</span>
+                  </button>
+
+                  <div className="relative" ref={pdfMenuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setPdfMenuOpen((v) => !v)}
+                      disabled={isExporting}
+                      aria-expanded={pdfMenuOpen}
+                      aria-haspopup="menu"
+                      title="Download ringkasan pernikahan dalam format dokumen"
+                      className="liquid-btn-glass inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium disabled:opacity-55 disabled:cursor-not-allowed"
+                    >
+                      {isExporting ? (
+                        <Loader2 size={13} className="animate-spin text-secondary" aria-hidden="true" />
+                      ) : (
+                        <FileText size={13} className="text-secondary" aria-hidden="true" />
+                      )}
+                      <span>📄 Export PDF</span>
+                      <ChevronDown size={12} className="text-ink-muted" aria-hidden="true" />
+                    </button>
+
+                    {pdfMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 mt-2 w-72 liquid-glass-sheet rounded-2xl p-1.5 z-50 space-y-1"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={isExporting}
+                          onClick={handleExportPdfText}
+                          className="w-full text-left flex items-start gap-2.5 px-3 py-2.5 rounded-xl hover:bg-primary-tint/70 transition-colors disabled:opacity-55"
+                        >
+                          <FileText size={15} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                          <div>
+                            <p className="text-xs font-semibold text-neutral-800">
+                              Opsi A: PDF Ringkas (Teks)
+                            </p>
+                            <p className="text-[11px] text-ink-muted leading-snug">
+                              Ringan, cepat &amp; direkomendasikan
+                            </p>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={isExporting}
+                          onClick={handleExportPdfScreenshot}
+                          className="w-full text-left flex items-start gap-2.5 px-3 py-2.5 rounded-xl hover:bg-warning-tint/70 transition-colors disabled:opacity-55"
+                        >
+                          <Camera size={15} className="text-accent-ink shrink-0 mt-0.5" aria-hidden="true" />
+                          <div>
+                            <p className="text-xs font-semibold text-neutral-800">
+                              Opsi B: PDF Screenshot Tampilan
+                            </p>
+                            <p className="text-[11px] text-ink-muted leading-snug">
+                              Render grafik dashboard (proses lebih berat)
+                            </p>
+                          </div>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowSettings(true)}
+                data-export-ignore="true"
+                className="liquid-btn-glass inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium"
+              >
+                <Settings size={13} className="text-ink-muted" aria-hidden="true" />
+                <span>Atur Tanggal &amp; Nama</span>
+              </button>
+            </div>
           </div>
 
           <div className="relative space-y-2.5">
@@ -1241,6 +1456,30 @@ export default function Dashboard() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Lightweight Export Toast */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-export-ignore="true"
+          className={`fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-50 liquid-glass-sheet rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-medium shadow-lg border ${
+            toast.type === 'error'
+              ? 'border-danger/40 text-danger-ink'
+              : toast.type === 'success'
+              ? 'border-success/40 text-success-ink'
+              : 'border-primary-border text-neutral-800'
+          }`}
+        >
+          {toast.type === 'loading' && (
+            <Loader2 size={15} className="animate-spin text-primary shrink-0" aria-hidden="true" />
+          )}
+          {toast.type === 'success' && (
+            <CheckCircle2 size={15} className="text-success shrink-0" aria-hidden="true" />
+          )}
+          <span>{toast.message}</span>
         </div>
       )}
     </div>
