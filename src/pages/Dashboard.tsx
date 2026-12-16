@@ -496,7 +496,7 @@ export default function Dashboard() {
           <div className="relative flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/75 backdrop-blur-xs border border-white text-[11px] font-semibold uppercase tracking-[0.16em] text-primary-dark shadow-2xs">
               <Heart size={11} className="text-primary fill-primary" aria-hidden="true" />
-              <span>Atelier Pernikahan</span>
+              <span>Wedding Plan</span>
             </div>
 
             <button

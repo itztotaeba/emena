@@ -50,13 +50,13 @@ export default function Login() {
             </div>
             <div>
               <p className="text-[11px] uppercase tracking-[0.2em] text-accent-ink font-semibold">
-                Atelier Pernikahan
+                Mergers and acquisitions
               </p>
               <h1 className="font-editorial text-3xl font-semibold text-neutral-800 mt-1">
                 Wedding <span className="font-serif-accent italic font-normal text-primary">Planner</span>
               </h1>
               <p className="text-sm text-ink-muted mt-1.5">
-                Masuk untuk melanjutkan rencana hari bahagia kita
+                Masuk dulu untuk melanjutkan rencana hari bahagia kita
               </p>
             </div>
           </div>
@@ -107,7 +107,7 @@ export default function Login() {
               disabled={loading}
               className="liquid-btn-primary w-full py-3 px-5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span>{loading ? 'Memproses...' : 'Masuk ke Atelier'}</span>
+              <span>{loading ? 'Memproses...' : 'Masuk'}</span>
               {!loading && <ArrowRight size={15} aria-hidden="true" />}
             </button>
           </form>

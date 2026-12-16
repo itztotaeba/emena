@@ -102,10 +102,10 @@ export default function Layout() {
             <BrandEmblem />
             <div className="min-w-0 leading-none">
               <p className="font-editorial text-[15px] font-semibold text-neutral-800 tracking-tight">
-                Wedding Atelier
+                Wedding Plan
               </p>
               <p className="text-[10px] uppercase tracking-[0.16em] text-accent-ink font-semibold mt-0.5">
-                Rencana Kita
+                Mergers and acquisitions
               </p>
             </div>
           </NavLink>
