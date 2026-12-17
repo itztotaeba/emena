@@ -1181,15 +1181,19 @@ export default function Vendors() {
                   <div className="space-y-1.5">
                     {Object.entries(detailVendor.checklist)
                       .filter(([_, item]) => item.checked)
-                      .map(([id, item]) => (
-                        <div key={id} className="flex items-start gap-2 text-sm">
-                          <CheckSquare size={16} className="text-primary mt-0.5 flex-shrink-0" />
-                          <div>
-                            <p className="text-neutral-800">{id.replace(/_/g, ' ')}</p>
-                            {item.notes && <p className="text-xs text-ink-muted">{item.notes}</p>}
+                      .map(([id, item]) => {
+                        const custom = detailVendor.custom_checklist?.find(c => c.id === id);
+                        const label = custom?.question || id.replace(/_/g, ' ');
+                        return (
+                          <div key={id} className="flex items-start gap-2 text-sm">
+                            <CheckSquare size={16} className="text-primary mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="text-neutral-800">{label}</p>
+                              {item.notes && <p className="text-xs text-ink-muted">{item.notes}</p>}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                   </div>
                 </div>
               )}

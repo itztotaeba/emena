@@ -32,7 +32,8 @@ export default function Guests() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', pax: '1', status: 'no_response', category: '', circle: '' });
-  const [filter, setFilter] = useState<string>('all');
+  const [filter, setFilter] = useState<string>('');
+  const [search, setSearch] = useState<string>('');
 
   useEffect(() => {
     loadGuests();
@@ -96,7 +97,16 @@ export default function Guests() {
     window.location.reload();
   };
 
-  const filteredGuests = filter === 'all' ? guests : guests.filter((g) => g.status === filter);
+  const filteredGuests = guests.filter((g) => {
+    const matchesStatus = filter === 'all' || g.status === filter;
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      q === '' ||
+      g.name.toLowerCase().includes(q) ||
+      (g.category ? g.category.toLowerCase().includes(q) : false) ||
+      (g.circle ? g.circle.toLowerCase().includes(q) : false);
+    return matchesStatus && matchesSearch;
+  });
   const totalPax = guests.reduce((sum, g) => sum + g.pax, 0);
   const attending = guests.filter((g) => g.status === 'attending');
   const attendingPax = attending.reduce((sum, g) => sum + g.pax, 0);
@@ -142,6 +152,13 @@ export default function Guests() {
         </div>
         <div className="flex items-center gap-2">
           <JsonTransferButton collections={['guests']} label="Export/Import" onImported={loadGuests} />
+          <input
+            type="text"
+            placeholder="Cari tamu..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-10 px-4 rounded-full border border-neutral-300/70 bg-white/70 text-sm placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary w-56"
+          />
           <button
             onClick={() => { resetForm(); setShowForm(true); }}
             className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
