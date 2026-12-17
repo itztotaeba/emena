@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
 import JsonTransferButton from '../components/JsonTransferButton';
 import { getCurrentUsername } from '../helpers/userUtils';
-import { Plus, Pencil, Trash2, X, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Guest {
   id: string;
@@ -20,6 +20,8 @@ interface Guest {
   updated_at?: string | null;
 }
 
+const PAGE_SIZE = 30;
+
 const STATUS_OPTIONS = [
   { value: 'no_response', label: 'Belum Respon' },
   { value: 'attending', label: 'Hadir' },
@@ -28,26 +30,103 @@ const STATUS_OPTIONS = [
 
 export default function Guests() {
   const [guests, setGuests] = useState<Guest[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState({ name: '', pax: '1', status: 'no_response', category: '', circle: '' });
-  const [filter, setFilter] = useState<string>('');
+  const [filter, setFilter] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [summary, setSummary] = useState({
+    total: 0,
+    totalPax: 0,
+    attendingCount: 0,
+    attendingPax: 0,
+    pendingCount: 0,
+    notAttendingCount: 0,
+  });
 
   useEffect(() => {
-    loadGuests();
-  }, []);
+    if (search === debouncedSearch) return;
+    const delay = search === '' ? 0 : 250;
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [search, debouncedSearch]);
 
-  const loadGuests = async () => {
-    setLoading(true);
-    const { data, error } = await supabase.from('guests').select('*').order('created_at', { ascending: false });
-    if (error) {
-      console.error('Error loading guests:', error);
-      alert('Gagal memuat data tamu. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
-    }
-    if (!error && data) setGuests(data);
-    setLoading(false);
+  useEffect(() => {
+    let cancelled = false;
+    const loadSummary = async () => {
+      const { data, error } = await supabase.from('guests').select('pax, status');
+      if (cancelled || error || !data) return;
+      const next = data.reduce(
+        (acc, g) => {
+          const pax = Number(g.pax || 0);
+          acc.total += 1;
+          acc.totalPax += pax;
+          if (g.status === 'attending') {
+            acc.attendingCount += 1;
+            acc.attendingPax += pax;
+          } else if (g.status === 'no_response') {
+            acc.pendingCount += 1;
+          } else if (g.status === 'not_attending') {
+            acc.notAttendingCount += 1;
+          }
+          return acc;
+        },
+        { total: 0, totalPax: 0, attendingCount: 0, attendingPax: 0, pendingCount: 0, notAttendingCount: 0 }
+      );
+      setSummary(next);
+    };
+    loadSummary();
+    return () => { cancelled = true; };
+  }, [refreshKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadGuests = async () => {
+      setFetching(true);
+      const from = (page - 1) * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+      let query = supabase
+        .from('guests')
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+
+      if (filter !== 'all') {
+        query = query.eq('status', filter);
+      }
+      const safeQ = debouncedSearch.trim().replace(/[(),]/g, '');
+      if (safeQ) {
+        query = query.or(`name.ilike.%${safeQ}%,category.ilike.%${safeQ}%,circle.ilike.%${safeQ}%`);
+      }
+
+      const { data, count, error } = await query.range(from, to);
+      if (cancelled) return;
+      if (error) {
+        console.error('Error loading guests:', error);
+        alert('Gagal memuat data tamu. Pastikan RLS policy sudah dikonfigurasi dengan benar.');
+      } else {
+        setGuests(data || []);
+        setTotalCount(count ?? 0);
+      }
+      setFetching(false);
+      setLoading(false);
+    };
+    loadGuests();
+    return () => { cancelled = true; };
+  }, [page, filter, debouncedSearch, refreshKey]);
+
+  const handleImported = () => {
+    setPage(1);
+    setRefreshKey((k) => k + 1);
   };
 
   const resetForm = () => {
@@ -97,25 +176,13 @@ export default function Guests() {
     window.location.reload();
   };
 
-  const filteredGuests = guests.filter((g) => {
-    const matchesStatus = filter === 'all' || g.status === filter;
-    const q = search.trim().toLowerCase();
-    const matchesSearch =
-      q === '' ||
-      g.name.toLowerCase().includes(q) ||
-      (g.category ? g.category.toLowerCase().includes(q) : false) ||
-      (g.circle ? g.circle.toLowerCase().includes(q) : false);
-    return matchesStatus && matchesSearch;
-  });
-  const totalPax = guests.reduce((sum, g) => sum + g.pax, 0);
-  const attending = guests.filter((g) => g.status === 'attending');
-  const attendingPax = attending.reduce((sum, g) => sum + g.pax, 0);
-  const pendingCount = guests.filter((g) => g.status === 'no_response').length;
-  const notAttendingCount = guests.filter((g) => g.status === 'not_attending').length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const startItem = totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const endItem = Math.min(page * PAGE_SIZE, totalCount);
 
-  const attendingPct = guests.length > 0 ? Math.round((attending.length / guests.length) * 100) : 0;
-  const pendingPct = guests.length > 0 ? Math.round((pendingCount / guests.length) * 100) : 0;
-  const declinedPct = Math.max(0, 100 - attendingPct - pendingPct);
+  const attendingPct = summary.total > 0 ? Math.round((summary.attendingCount / summary.total) * 100) : 0;
+  const pendingPct = summary.total > 0 ? Math.round((summary.pendingCount / summary.total) * 100) : 0;
+  const declinedPct = summary.total > 0 ? Math.max(0, 100 - attendingPct - pendingPct) : 0;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -151,7 +218,7 @@ export default function Guests() {
           <p className="text-sm text-ink-muted mt-1">Kelola konfirmasi kehadiran dan kapasitas kursi</p>
         </div>
         <div className="flex items-center gap-2">
-          <JsonTransferButton collections={['guests']} label="Export/Import" onImported={loadGuests} />
+          <JsonTransferButton collections={['guests']} label="Export/Import" onImported={handleImported} />
           <input
             type="text"
             placeholder="Cari tamu..."
@@ -180,16 +247,16 @@ export default function Guests() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
                 Konfirmasi Hadir
               </p>
-              <p className="text-xs text-ink-muted">{guests.length} undangan • {totalPax} total pax</p>
+              <p className="text-xs text-ink-muted">{summary.total} undangan • {summary.totalPax} total pax</p>
             </div>
           </div>
 
           <div className="flex items-baseline gap-2.5">
             <span className="font-editorial text-4xl font-semibold text-neutral-800 tabular-nums">
-              {attendingPax} pax
+              {summary.attendingPax} pax
             </span>
             <span className="text-sm font-medium text-primary-dark">
-              dari {attending.length} tamu hadir
+              dari {summary.attendingCount} tamu hadir
             </span>
           </div>
 
@@ -204,15 +271,15 @@ export default function Guests() {
         <div className="lg:col-span-6 grid grid-cols-3 gap-3">
           <div className="liquid-subglass rounded-2xl p-3.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Hadir</p>
-            <p className="font-editorial text-2xl font-semibold text-primary-dark mt-1 tabular-nums">{attending.length}</p>
+            <p className="font-editorial text-2xl font-semibold text-primary-dark mt-1 tabular-nums">{summary.attendingCount}</p>
           </div>
           <div className="liquid-subglass rounded-2xl p-3.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Menunggu</p>
-            <p className="font-editorial text-2xl font-semibold text-neutral-800 mt-1 tabular-nums">{pendingCount}</p>
+            <p className="font-editorial text-2xl font-semibold text-neutral-800 mt-1 tabular-nums">{summary.pendingCount}</p>
           </div>
           <div className="liquid-subglass rounded-2xl p-3.5 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Berhalangan</p>
-            <p className="font-editorial text-2xl font-semibold text-danger-ink mt-1 tabular-nums">{notAttendingCount}</p>
+            <p className="font-editorial text-2xl font-semibold text-danger-ink mt-1 tabular-nums">{summary.notAttendingCount}</p>
           </div>
         </div>
       </section>
@@ -224,7 +291,10 @@ export default function Guests() {
           return (
             <button
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setPage(1);
+              }}
               className={`relative px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 active ? 'text-primary-dark font-semibold' : 'text-ink-muted hover:text-neutral-800'
               }`}
@@ -344,13 +414,13 @@ export default function Guests() {
                 <th className="px-5 py-3.5 w-24"></th>
               </tr>
             </thead>
-            <tbody>
-              {filteredGuests.length === 0 ? (
+            <tbody className={fetching ? 'opacity-60 transition-opacity' : ''}>
+              {guests.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-12 text-center text-ink-subtle">Belum ada tamu.</td>
                 </tr>
               ) : (
-                filteredGuests.map((guest) => (
+                guests.map((guest) => (
                   <tr key={guest.id} className="border-b border-neutral-300/45 last:border-b-0 hover:bg-white/55 transition-colors">
                     <td className="px-5 py-3.5">
                       <div className="text-neutral-800 font-medium">{guest.name}</div>
@@ -406,6 +476,36 @@ export default function Guests() {
             </tbody>
           </table>
         </div>
+        {totalCount > 0 && (
+          <div className="border-t border-neutral-300/60 bg-white/35 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-ink-muted tabular-nums">
+              Menampilkan {startItem}–{endItem} dari {totalCount} tamu
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1 || fetching}
+                className="liquid-btn-glass inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-medium disabled:opacity-45 disabled:pointer-events-none"
+              >
+                <ChevronLeft size={14} />
+                Sebelumnya
+              </button>
+              <span className="text-xs font-medium text-neutral-700 px-2 tabular-nums">
+                Hal {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages || fetching}
+                className="liquid-btn-glass inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-medium disabled:opacity-45 disabled:pointer-events-none"
+              >
+                Berikutnya
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
