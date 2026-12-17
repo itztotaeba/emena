@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import JsonTransferButton from '../components/JsonTransferButton';
 import { getCurrentUsername } from '../helpers/userUtils';
 import { Plus, Trash2, X, CalendarDays, PiggyBank } from 'lucide-react';
 
@@ -194,13 +195,16 @@ export default function Savings() {
           </h1>
           <p className="text-sm text-ink-muted mt-1">Progres akumulasi dana terhadap target anggaran hari H</p>
         </div>
-        <button
-          onClick={() => setShowForm(true)}
-          className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
-        >
-          <Plus size={16} />
-          Tambah Tabungan
-        </button>
+        <div className="flex items-center gap-2">
+          <JsonTransferButton collections={['savings']} label="Export/Import" onImported={loadData} />
+          <button
+            onClick={() => setShowForm(true)}
+            className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
+          >
+            <Plus size={16} />
+            Tambah Tabungan
+          </button>
+        </div>
       </div>
 
       {/* Savings Horizon Plaque */}

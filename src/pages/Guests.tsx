@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
+import JsonTransferButton from '../components/JsonTransferButton';
 import { getCurrentUsername } from '../helpers/userUtils';
 import { Plus, Pencil, Trash2, X, Users } from 'lucide-react';
 
@@ -139,13 +140,16 @@ export default function Guests() {
           </h1>
           <p className="text-sm text-ink-muted mt-1">Kelola konfirmasi kehadiran dan kapasitas kursi</p>
         </div>
-        <button
-          onClick={() => { resetForm(); setShowForm(true); }}
-          className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
-        >
-          <Plus size={16} />
-          Tambah Tamu
-        </button>
+        <div className="flex items-center gap-2">
+          <JsonTransferButton collections={['guests']} label="Export/Import" onImported={loadGuests} />
+          <button
+            onClick={() => { resetForm(); setShowForm(true); }}
+            className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
+          >
+            <Plus size={16} />
+            Tambah Tamu
+          </button>
+        </div>
       </div>
 
       {/* RSVP Horizon Plaque */}

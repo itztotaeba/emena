@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import AuditBadge from '../components/AuditBadge';
 import ComparisonAnalysis from '../components/ComparisonAnalysis';
+import JsonTransferButton from '../components/JsonTransferButton';
 import { getCurrentUsername } from '../helpers/userUtils';
 import { validatePhotoFile, uploadVendorPhoto, deleteVendorPhoto } from '../helpers/vendorPhotos';
 import { Vendor } from '../types/vendor';
@@ -393,6 +394,7 @@ export default function Vendors() {
                 Analisis
               </button>
             )}
+            <JsonTransferButton collections={['vendors']} label="Export/Import" onImported={loadVendors} />
             <button
               onClick={() => { resetForm(); setShowForm(true); }}
               className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
