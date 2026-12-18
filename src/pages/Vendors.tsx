@@ -384,22 +384,22 @@ export default function Vendors() {
           <p className="text-sm text-ink-muted mt-1">Kelola paket, galeri portofolio, dan status pembayaran vendor</p>
         </div>
         {!showForm && (
-          <div className="flex gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-start sm:justify-end">
             {vendors.length > 1 && (
               <button
                 onClick={() => setShowComparison(true)}
-                className="liquid-btn-glass inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium"
+                className="liquid-btn-glass inline-flex shrink-0 items-center whitespace-nowrap gap-2 px-4 py-2.5 rounded-full text-sm font-medium"
               >
-                <TrendingUp size={15} className="text-secondary" />
+                <TrendingUp size={15} className="text-secondary shrink-0" />
                 Analisis
               </button>
             )}
             <JsonTransferButton collections={['vendors']} label="Export/Import" onImported={loadVendors} />
             <button
               onClick={() => { resetForm(); setShowForm(true); }}
-              className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
+              className="liquid-btn-primary inline-flex shrink-0 items-center whitespace-nowrap gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
             >
-              <Plus size={16} />
+              <Plus size={16} className="shrink-0" />
               Tambah Vendor
             </button>
           </div>
@@ -408,36 +408,36 @@ export default function Vendors() {
 
       {/* Unified Vendor Portfolio Plaque */}
       <section className="liquid-glass-primary rounded-[30px] p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-5 flex items-center gap-4">
+        <div className="lg:col-span-5 flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="h-12 w-12 rounded-full bg-white/85 border border-primary-border flex items-center justify-center text-primary shrink-0">
             <Store size={20} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
               Total Nilai Kontrak ({vendors.length} Vendor)
             </p>
-            <p className="font-editorial text-2xl sm:text-3xl font-semibold text-neutral-800 tabular-nums mt-0.5">
+            <p className="font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-neutral-800 tabular-nums mt-0.5 break-words">
               {formatCurrency(totalDealAll)}
             </p>
           </div>
         </div>
 
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="liquid-subglass rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div>
+          <div className="liquid-subglass rounded-2xl p-4 flex items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent-ink">Paket All-in</p>
-              <p className="text-base font-semibold text-neutral-800 tabular-nums mt-0.5">{formatCurrency(totalAllIn)}</p>
+              <p className="text-sm sm:text-base font-semibold text-neutral-800 tabular-nums mt-0.5 break-words">{formatCurrency(totalAllIn)}</p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-tint text-accent-ink tabular-nums">
+            <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-tint text-accent-ink tabular-nums">
               {vendors.filter(v => v.type === 'All-in').length}
             </span>
           </div>
-          <div className="liquid-subglass rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div>
+          <div className="liquid-subglass rounded-2xl p-4 flex items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">Vendor Satuan</p>
-              <p className="text-base font-semibold text-neutral-800 tabular-nums mt-0.5">{formatCurrency(totalSatuan)}</p>
+              <p className="text-sm sm:text-base font-semibold text-neutral-800 tabular-nums mt-0.5 break-words">{formatCurrency(totalSatuan)}</p>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-secondary-tint text-secondary tabular-nums">
+            <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-secondary-tint text-secondary tabular-nums">
               {vendors.filter(v => v.type === 'Satuan').length}
             </span>
           </div>
@@ -974,15 +974,15 @@ export default function Vendors() {
                       <div className="flex-1 min-w-0">
                         <h3 className="font-editorial text-lg font-semibold text-neutral-800 truncate">{vendor.name}</h3>
                         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                          <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium border ${typeBadge(vendor.type)}`}>
+                          <span className={`whitespace-nowrap text-[11px] px-2.5 py-0.5 rounded-full font-medium border ${typeBadge(vendor.type)}`}>
                             {vendor.type}
                           </span>
-                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/75 text-ink-muted border border-neutral-300/70">
+                          <span className="max-w-full truncate text-[11px] px-2.5 py-0.5 rounded-full bg-white/75 text-ink-muted border border-neutral-300/70">
                             {vendor.category}
                           </span>
                         </div>
                       </div>
-                      <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold border shrink-0 ${statusBadge(vendor.contract_status)}`}>
+                      <span className={`whitespace-nowrap text-[11px] px-2.5 py-0.5 rounded-full font-semibold border shrink-0 ${statusBadge(vendor.contract_status)}`}>
                         {vendor.contract_status}
                       </span>
                     </div>

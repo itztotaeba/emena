@@ -93,18 +93,18 @@ export default function Layout() {
 
       {/* Desktop Floating Liquid Glass Header Capsule */}
       <header className="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-3.5 pb-2">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
           {/* Brand Pill */}
           <NavLink
             to="/dashboard"
-            className="liquid-glass-dock rounded-full pl-2 pr-4 py-1.5 flex items-center gap-2.5 shrink-0 hover:brightness-[1.02] transition"
+            className="liquid-glass-dock rounded-full pl-2 pr-2 sm:pr-4 py-1.5 flex items-center gap-2.5 min-w-0 hover:brightness-[1.02] transition"
           >
             <BrandEmblem />
-            <div className="min-w-0 leading-none">
-              <p className="font-editorial text-[15px] font-semibold text-neutral-800 tracking-tight">
+            <div className="hidden xs:block sm:block min-w-0 leading-none">
+              <p className="font-editorial text-[15px] font-semibold text-neutral-800 tracking-tight whitespace-nowrap">
                 Wedding Plan
               </p>
-              <p className="text-[10px] uppercase tracking-[0.16em] text-accent-ink font-semibold mt-0.5">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-accent-ink font-semibold mt-0.5 whitespace-nowrap">
                 Mergers and acquisitions
               </p>
             </div>

@@ -187,11 +187,11 @@ export default function Guests() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'attending':
-        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-tint text-success-ink">Hadir</span>;
+        return <span className="inline-flex max-w-full items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-tint text-success-ink">Hadir</span>;
       case 'not_attending':
-        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger-tint text-danger-ink">Tidak Hadir</span>;
+        return <span className="inline-flex max-w-full items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-danger-tint text-danger-ink">Tidak Hadir</span>;
       default:
-        return <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/75 border border-neutral-300/70 text-ink-muted">Belum Respon</span>;
+        return <span className="inline-flex max-w-full items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/75 border border-neutral-300/70 text-ink-muted">Belum Respon</span>;
     }
   };
 
@@ -217,20 +217,20 @@ export default function Guests() {
           </h1>
           <p className="text-sm text-ink-muted mt-1">Kelola konfirmasi kehadiran dan kapasitas kursi</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <JsonTransferButton collections={['guests']} label="Export/Import" onImported={handleImported} />
           <input
             type="text"
             placeholder="Cari tamu..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-10 px-4 rounded-full border border-neutral-300/70 bg-white/70 text-sm placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary w-56"
+            className="h-10 min-w-0 flex-1 sm:flex-none px-4 rounded-full border border-neutral-300/70 bg-white/70 text-sm placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-primary sm:w-56"
           />
           <button
             onClick={() => { resetForm(); setShowForm(true); }}
-            className="liquid-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
+            className="liquid-btn-primary inline-flex shrink-0 items-center whitespace-nowrap gap-2 px-5 py-2.5 rounded-full text-sm font-semibold"
           >
-            <Plus size={16} />
+            <Plus size={16} className="shrink-0" />
             Tambah Tamu
           </button>
         </div>
@@ -268,18 +268,18 @@ export default function Guests() {
           </div>
         </div>
 
-        <div className="lg:col-span-6 grid grid-cols-3 gap-3">
-          <div className="liquid-subglass rounded-2xl p-3.5 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Hadir</p>
-            <p className="font-editorial text-2xl font-semibold text-primary-dark mt-1 tabular-nums">{summary.attendingCount}</p>
+        <div className="lg:col-span-6 grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="liquid-subglass rounded-2xl p-2.5 sm:p-3.5 text-center min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.04em] sm:tracking-[0.08em] text-ink-subtle truncate">Hadir</p>
+            <p className="font-editorial text-xl sm:text-2xl font-semibold text-primary-dark mt-1 tabular-nums">{summary.attendingCount}</p>
           </div>
-          <div className="liquid-subglass rounded-2xl p-3.5 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Menunggu</p>
-            <p className="font-editorial text-2xl font-semibold text-neutral-800 mt-1 tabular-nums">{summary.pendingCount}</p>
+          <div className="liquid-subglass rounded-2xl p-2.5 sm:p-3.5 text-center min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.04em] sm:tracking-[0.08em] text-ink-subtle truncate">Menunggu</p>
+            <p className="font-editorial text-xl sm:text-2xl font-semibold text-neutral-800 mt-1 tabular-nums">{summary.pendingCount}</p>
           </div>
-          <div className="liquid-subglass rounded-2xl p-3.5 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">Berhalangan</p>
-            <p className="font-editorial text-2xl font-semibold text-danger-ink mt-1 tabular-nums">{summary.notAttendingCount}</p>
+          <div className="liquid-subglass rounded-2xl p-2.5 sm:p-3.5 text-center min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.04em] sm:tracking-[0.08em] text-ink-subtle truncate">Berhalangan</p>
+            <p className="font-editorial text-xl sm:text-2xl font-semibold text-danger-ink mt-1 tabular-nums">{summary.notAttendingCount}</p>
           </div>
         </div>
       </section>
