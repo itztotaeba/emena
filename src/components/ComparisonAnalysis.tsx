@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Vendor } from '../types/vendor';
 import { X, TrendingUp, CheckCircle2, Star } from 'lucide-react';
 
@@ -71,14 +72,14 @@ export default function ComparisonAnalysis({ vendors, onClose }: ComparisonAnaly
   const sortedVendors = [...vendorsWithScore].sort((a, b) => b.score - a.score);
   const bestVendor = sortedVendors[0];
 
-  return (
-    <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="liquid-glass-sheet rounded-[30px] w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+  return createPortal(
+    <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-[60] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+      <div className="liquid-glass-sheet rounded-[26px] sm:rounded-[30px] w-full max-w-5xl max-h-[85dvh] sm:max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-neutral-300/60 px-6 py-4 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-neutral-300/60 px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 z-10">
           <div>
-            <h2 className="font-editorial text-xl font-semibold text-neutral-800 flex items-center gap-2">
-              <TrendingUp size={18} className="text-primary" />
+            <h2 className="font-editorial text-lg sm:text-xl font-semibold text-neutral-800 flex items-center gap-2">
+              <TrendingUp size={18} className="text-primary flex-shrink-0" />
               Analisis Perbandingan Vendor
             </h2>
             <p className="text-xs text-ink-muted mt-0.5">Bandingkan vendor untuk menemukan pilihan terbaik</p>
@@ -86,13 +87,13 @@ export default function ComparisonAnalysis({ vendors, onClose }: ComparisonAnaly
           <button
             onClick={onClose}
             aria-label="Tutup analisis perbandingan"
-            className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted hover:text-neutral-800"
+            className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted hover:text-neutral-800 flex-shrink-0"
           >
             <X size={16} />
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
           {/* Filter */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted mb-2">
@@ -254,6 +255,7 @@ export default function ComparisonAnalysis({ vendors, onClose }: ComparisonAnaly
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

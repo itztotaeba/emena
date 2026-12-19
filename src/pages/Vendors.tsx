@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -1078,19 +1079,19 @@ export default function Vendors() {
       )}
 
       {/* Detail Modal */}
-      {detailVendor && (
-        <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="liquid-glass-sheet rounded-[30px] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-neutral-300/60 px-6 py-4 flex items-center justify-between z-10">
-              <h2 className="font-editorial text-2xl font-semibold text-neutral-800">{detailVendor.name}</h2>
+      {detailVendor && createPortal(
+        <div className="fixed inset-0 bg-neutral-800/35 backdrop-blur-sm z-[60] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <div className="liquid-glass-sheet rounded-[26px] sm:rounded-[30px] w-full max-w-2xl max-h-[85dvh] sm:max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white/80 backdrop-blur-xl border-b border-neutral-300/60 px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 z-10">
+              <h2 className="font-editorial text-xl sm:text-2xl font-semibold text-neutral-800">{detailVendor.name}</h2>
               <button
                 onClick={() => setDetailVendorId(null)}
-                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted"
+                className="h-8 w-8 rounded-full liquid-btn-glass flex items-center justify-center text-ink-muted flex-shrink-0"
               >
                 <X size={16} />
               </button>
             </div>
-            <div className="p-6 space-y-5">
+            <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
               {/* Photos */}
               {detailVendor.photos && detailVendor.photos.length > 0 && (
                 <div className="grid grid-cols-2 gap-2.5">
@@ -1240,7 +1241,8 @@ export default function Vendors() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Comparison Analysis Modal */}
